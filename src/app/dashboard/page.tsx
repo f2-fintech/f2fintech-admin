@@ -52,6 +52,39 @@ interface Ticket {
   count: number;
 }
 
+function formatDateTime(date: Date) {
+  return date.toLocaleString("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+}
+
+function getGreetingByHour(hour: number) {
+  if (hour < 12) return "Good Morning!";
+  if (hour < 16) return "Good Afternoon!";
+  return "Good Evening!";
+}
+
+function LiveClock() {
+  const [currentDateTime, setCurrentDateTime] = useState<Date>(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentDateTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <Typography variant="body2" sx={{ color: '#64748b', mt: 0.5 }}>
+      {formatDateTime(currentDateTime)}
+    </Typography>
+  );
+}
+
 // Updated function to fetch total applications count using axios
 async function fetchTotalApplications(
   month?: string,
@@ -359,7 +392,6 @@ function SubAdminDashboard() {
   const [abndData, setAbndData] = useState<any>({});
 
   const currentYear = new Date().getFullYear();
-  const [currentDateTime, setCurrentDateTime] = useState(new Date());
 
   const [selectedCompany, setSelectedCompany] = useState<string>(
     typeof window !== "undefined" ? localStorage.getItem("selectedCompanyId") || "" : ""
@@ -382,26 +414,6 @@ function SubAdminDashboard() {
     };
   }, []);
 
-  useEffect(() => {
-    const timer = setInterval(() => setCurrentDateTime(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-
-
-  const formatDateTime = (date: Date) => {
-    return date.toLocaleString("en-US", {
-      weekday: "long", year: "numeric", month: "long", day: "numeric",
-      hour: "2-digit", minute: "2-digit", second: "2-digit",
-    });
-  };
-
-  const getGreeting = () => {
-    const hour = currentDateTime.getHours();
-    if (hour < 12) return "Good Morning!";
-    if (hour < 16) return "Good Afternoon!";
-    return "Good Evening!";
-  };
   const rawName = name || username || "User";
   const displayName = rawName ? capitalizeEachWord(rawName) : "";
 
@@ -491,11 +503,9 @@ function SubAdminDashboard() {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
         <Box>
           <Typography variant="h4" sx={{ fontWeight: 800, color: '#0d1b54', letterSpacing: '-0.5px' }}>
-            {getGreeting()} {displayName}
+            {getGreetingByHour(new Date().getHours())} {displayName}
           </Typography>
-          <Typography variant="body2" sx={{ color: '#64748b', mt: 0.5 }}>
-            {formatDateTime(currentDateTime)}
-          </Typography>
+          <LiveClock />
         </Box>
 
         <Box sx={{ display: 'flex', gap: 2 }}>
@@ -664,7 +674,6 @@ function SalesDashboard() {
   const [abndData, setAbndData] = useState<any>({});
 
   const currentYear = new Date().getFullYear();
-  const [currentDateTime, setCurrentDateTime] = useState(new Date());
 
   const [selectedCompany, setSelectedCompany] = useState<string>(
     typeof window !== "undefined" ? localStorage.getItem("selectedCompanyId") || "" : ""
@@ -700,23 +709,6 @@ function SalesDashboard() {
     };
   }, []);
 
-  useEffect(() => {
-    const timer = setInterval(() => setCurrentDateTime(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const formatDateTime = (date: Date) =>
-    date.toLocaleString("en-US", {
-      weekday: "long", year: "numeric", month: "long", day: "numeric",
-      hour: "2-digit", minute: "2-digit", second: "2-digit",
-    });
-
-  const getGreeting = () => {
-    const hour = currentDateTime.getHours();
-    if (hour < 12) return "Good Morning!";
-    if (hour < 16) return "Good Afternoon!";
-    return "Good Evening!";
-  };
   const rawName = name || username || "User";
   const displayName = rawName ? capitalizeEachWord(rawName) : "";
 
@@ -884,16 +876,14 @@ function SalesDashboard() {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4, flexWrap: 'wrap', gap: 2 }}>
         <Box>
           <Typography variant="h4" sx={{ fontWeight: 800, color: '#0d1b54', letterSpacing: '-0.5px' }}>
-            {getGreeting()} {displayName}
+            {getGreetingByHour(new Date().getHours())} {displayName}
           </Typography>
           {String(selectedTeamMember) !== String(id) && (
             <Typography variant="subtitle1" sx={{ color: "#3949ab", fontWeight: 700, mt: 0.5 }}>
               Viewing Data For: {viewingLabel}
             </Typography>
           )}
-          <Typography variant="body2" sx={{ color: '#64748b', mt: 0.5 }}>
-            {formatDateTime(currentDateTime)}
-          </Typography>
+          <LiveClock />
         </Box>
         <Box sx={{ display: 'flex', gap: 2 }}>
           <FormControl size="small" sx={{ minWidth: 150 }}>
@@ -1118,7 +1108,6 @@ function AdminDashboard() {
   const [allCounts, setAllCounts] = useState<any>({});
   const [totalAgents, setTotalAgents] = useState<number | null>(null);
   const currentYear = new Date().getFullYear();
-  const [currentDateTime, setCurrentDateTime] = useState(new Date());
   const currentDate = new Date().toLocaleDateString("en-CA");
 
   const [selectedCompany, setSelectedCompany] = useState<string>(
@@ -1138,37 +1127,11 @@ function AdminDashboard() {
   }, []);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentDateTime(new Date());
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
     const now = new Date();
     const currentMonth = now.toLocaleString("default", { month: "long" });
     setDate(currentDate);
   }, []);
 
-  const formatDateTime = (date: Date) => {
-    return date.toLocaleString("en-US", {
-      weekday: "long",
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    });
-  };
-
-  const getGreeting = () => {
-    const hour = currentDateTime.getHours();
-    if (hour < 12) return "Good Morning!";
-    if (hour < 16) return "Good Afternoon!";
-    return "Good Evening!";
-  };
   const rawName = name || username || "User";
   const displayName = rawName ? capitalizeEachWord(rawName) : "";
 
@@ -1589,11 +1552,9 @@ function AdminDashboard() {
             }}
           >
             <Typography variant="h4" sx={{ fontWeight: 800, color: '#0d1b54', letterSpacing: '-0.5px' }}>
-              {getGreeting()} {displayName}
+              {getGreetingByHour(new Date().getHours())} {displayName}
             </Typography>
-            <Typography variant="body2" sx={{ color: '#64748b', mt: 0.5 }}>
-              {formatDateTime(currentDateTime)}
-            </Typography>
+            <LiveClock />
           </Box>
 
           <Box

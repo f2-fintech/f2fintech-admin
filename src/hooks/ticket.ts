@@ -6,6 +6,16 @@ import { fetcher, creator, modifier, deleter } from "@/apis/apiClient";
 import { Ticket, JoinedTicketData } from "@/types/ticket";
 import { axiosInstance } from "@/apis/config/axiosConfig";
 
+const EMPTY_TICKET_DATA = {
+  results: [] as never[],
+  count: 0,
+  pages: 0,
+  totalDisbursedAmount: 0,
+  totalGrossDisbursedAmount: 0,
+  totalNetDisbursedAmount: 0,
+  totalAbndAmount: 0,
+};
+
 /**
  * Hook for fetching tickets with SWR (stale-while-revalidate) strategy.
  *
@@ -63,15 +73,7 @@ export const useGetTickets = (
   };
 
   return {
-    value: swrData?.data || {
-      results: [],
-      count: 0,
-      pages: 0,
-      totalDisbursedAmount: 0,
-      totalGrossDisbursedAmount: 0,
-      totalNetDisbursedAmount: 0,
-      totalAbndAmount: 0
-    },
+    value: swrData?.data || EMPTY_TICKET_DATA,
     swrLoading: !error && !swrData && isValidating,
     error,
     refetcher,

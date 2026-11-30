@@ -148,6 +148,7 @@ export function AppBarNav(): React.JSX.Element {
   }, []);
 
   const pathname = usePathname();
+  const isLoginPage = pathname === "/login";
   const userPopover = usePopover<HTMLDivElement>();
 
   // Disable the Aggregator selector on ticket detail pages or create page
@@ -223,10 +224,10 @@ export function AppBarNav(): React.JSX.Element {
   }, []);
 
   useEffect(() => {
-    if (pathname !== "/login") {
+    if (!isLoginPage) {
       fetchCompanies();
     }
-  }, [fetchCompanies, pathname]);
+  }, [fetchCompanies, isLoginPage]);
 
   // Fetch unified notifications
   const fetchNotifications = useCallback(async () => {
@@ -268,7 +269,7 @@ export function AppBarNav(): React.JSX.Element {
   }, []);
 
   useEffect(() => {
-    if (pathname === "/login" || isSales) return;
+    if (isLoginPage || isSales) return;
 
     // Connect to the Express server (port 8080) where applications are created
     const webUrl =
@@ -328,7 +329,7 @@ export function AppBarNav(): React.JSX.Element {
     return () => {
       socket.disconnect();
     };
-  }, [isSales, pathname]);
+  }, [isSales, isLoginPage]);
 
 
   const unreadCount = notifications.filter((n) => !seenIds.has(n.id)).length;
