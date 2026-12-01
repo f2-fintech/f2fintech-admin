@@ -3113,10 +3113,7 @@ const MainPage = () => {
                 >
                   <ProgressBar
                     setOpenDialog={setOpenDialog}
-                    timeLoggingEstimate={{
-                      timeSpent: timeLoggingEstimate.timeSpent,
-                      originalEstimate: timeLoggingEstimate.originalEstimate,
-                    }}
+                    timeLoggingEstimate={timeLoggingEstimate}
                     progress={progress}
                     overage={overage}
                   />

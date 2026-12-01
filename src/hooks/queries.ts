@@ -1,6 +1,8 @@
 import useSWR, { mutate } from "swr";
 import { fetcher } from "@/apis/apiClient";
 
+const EMPTY_QUERIES_DATA = { results: [] as never[], count: 0, pages: 0 };
+
 export const useGetQueries = (page: number = 1, limit: number = 10, key: string = "get-all-queries") => {
   const fullPath = `${key}?page=${page}&limit=${limit}`;
   const { data: swrData, error, isValidating } = useSWR<any>(fullPath, fetcher, {
@@ -13,7 +15,7 @@ export const useGetQueries = (page: number = 1, limit: number = 10, key: string 
   };
 
   return {
-    queriesData: swrData?.data || { results: [], count: 0, pages: 0 },
+    queriesData: swrData?.data || EMPTY_QUERIES_DATA,
     isLoading: !error && !swrData && isValidating,
     isError: error,
     refetch,

@@ -4,6 +4,14 @@ import useSWR, { mutate } from 'swr';
 import { creator, fetcher, modifier } from '@/apis/apiClient';
 import { User, UserData } from '@/types/user';
 
+const EMPTY_USERS_DATA = {
+    data: {
+        results: [] as never[],
+        count: 0,
+        pages: 0,
+    },
+};
+
 /**
  * Hook for fetching users with SWR.
  * Pure client-side, no SSR initialData complexity.
@@ -31,13 +39,7 @@ export const useGetUsers = (
     };
 
     return {
-        value: swrData || {
-            data: {
-                results: [],
-                count: 0,
-                pages: 0,
-            }
-        },
+        value: swrData || EMPTY_USERS_DATA,
         swrLoading: isLoading || isValidating || (!swrData && !error),
         error,
         refetch,

@@ -3,6 +3,8 @@ import useSWR, { mutate } from "swr";
 import { fetcher, creator, deleter } from "@/apis/apiClient";
 import { TicketVoiceNote, TicketVoiceNoteData } from "@/types/ticketVoiceNote";
 
+const EMPTY_VOICE_NOTES: never[] = [];
+
 /**
  * Hook for fetching ticket voice notes.
  * 
@@ -20,7 +22,7 @@ export const useGetTicketVoiceNotes = (initialData: TicketVoiceNote, pathKey: st
     const refetch = async () => {
         await mutate(pathKey);
     };
-    return { value: swrData || [], swrLoading: !error && !swrData, error, refetch };
+    return { value: swrData || EMPTY_VOICE_NOTES, swrLoading: !error && !swrData, error, refetch };
 };
 
 /**

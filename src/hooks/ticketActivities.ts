@@ -3,6 +3,8 @@ import useSWR, { mutate } from "swr";
 import { fetcher, creator, modifier, deleter } from "@/apis/apiClient";
 import { TicketActivities, TicketActivitiesData } from "@/types/ticketActivities";
 
+const EMPTY_ACTIVITIES: never[] = [];
+
 /**
  * Hook for fetching ticket activities.
  * 
@@ -20,7 +22,7 @@ export const useGetTicketActivities = (initialData: TicketActivities, pathKey: s
   const refetch = async () => {
     await mutate(pathKey);
   };
-  return { value: swrData || [], swrLoading: !error && !swrData, error, refetch };
+  return { value: swrData || EMPTY_ACTIVITIES, swrLoading: !error && !swrData, error, refetch };
 };
 
 /**

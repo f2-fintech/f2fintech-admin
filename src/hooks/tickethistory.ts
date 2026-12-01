@@ -4,6 +4,8 @@ import useSWR, { mutate } from "swr";
 import { fetcher, creator } from "@/apis/apiClient";
 import { TicketHistory } from "@/types/tickethistory";
 
+const EMPTY_HISTORY: never[] = [];
+
 /**
  * Hook for fetching ticket histories with SWR (stale-while-revalidate) strategy.
  *
@@ -25,7 +27,7 @@ export const useGetTicketHistory = (
   const refetch = async () => {
     return await mutate(pathKey);
   };
-  return { value: swrData || [], swrLoading: !error && !swrData, error, refetch };
+  return { value: swrData || EMPTY_HISTORY, swrLoading: !error && !swrData, error, refetch };
 };
 
 /**

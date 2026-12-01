@@ -4,6 +4,8 @@ import useSWR, { mutate } from "swr";
 import { fetcher, creator } from "@/apis/apiClient";
 import { TicketLogs } from "../types/ticketLogs";
 
+const EMPTY_LOGS: never[] = [];
+
 /**
  * Hook for fetching ticket logs with SWR (stale-while-revalidate) strategy.
  *
@@ -25,7 +27,7 @@ export const useGetTicketLogs = (
     const refetch = async () => {
         await mutate(pathKey);
     };
-    return { value: swrData || [], swrLoading: !error && !swrData, error, refetch };
+    return { value: swrData || EMPTY_LOGS, swrLoading: !error && !swrData, error, refetch };
 };
 
 /**

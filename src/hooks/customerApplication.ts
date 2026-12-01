@@ -4,6 +4,12 @@ import useSWR, { mutate } from "swr";
 import { creator, deleter, fetcher, modifier } from "@/apis/apiClient";
 import { CustomerApplication, CustomerApplicationData } from "@/types/customerApplication";
 
+const EMPTY_APPLICATION_DATA = {
+  results: [] as never[],
+  count: 0,
+  pages: 0,
+};
+
 /**
  * Hook for fetching customerApplications with SWR (stale-while-revalidate) strategy.
  *
@@ -72,11 +78,7 @@ export const useGetCustomerApplications = (
   };
 
   return {
-    value: swrData?.data || {
-      results: [],
-      count: 0,
-      pages: 0
-    },
+    value: swrData?.data || EMPTY_APPLICATION_DATA,
     swrLoading: !error && !swrData && isValidating,
     error,
     refetch,
