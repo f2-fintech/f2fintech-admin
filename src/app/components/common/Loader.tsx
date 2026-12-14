@@ -47,7 +47,28 @@ const BackgroundContainer = styled( Box )( {
   zIndex: 9999,
 } );
 
-const Loader: React.FC = () => {
+const InlineContainer = styled( Box )( {
+  width: "100%",
+  display: "flex",
+  justifyContent: "center",
+  alignItems: "center",
+  padding: "24px 0",
+  pointerEvents: "none",
+} );
+
+interface LoaderProps {
+  inline?: boolean;
+}
+
+const Loader: React.FC<LoaderProps> = ( { inline = false } ) => {
+  if ( inline ) {
+    return (
+      <InlineContainer aria-label="Loading more items">
+        <LoaderContainer />
+      </InlineContainer>
+    );
+  }
+
   return (
     <BackgroundContainer>
       <LoaderContainer />

@@ -1208,6 +1208,8 @@ const Ticket = () => {
                 </Grid>
               )}
 
+              {swrLoading && <Loader inline />}
+
               {!hasMoreData && !swrLoading && (
                 <Typography
                   sx={{
@@ -1225,7 +1227,7 @@ const Ticket = () => {
           )}
         </Grid>
       </Box>
-      {swrLoading && <Loader />}
+      {swrLoading && !ticket?.results?.length && <Loader />}
       <Toast
         alerting={toast.toastAlert}
         message={toast.toastMessage}

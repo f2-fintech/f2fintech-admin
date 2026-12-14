@@ -19,6 +19,7 @@ import {
     Add,
     List
 } from "@mui/icons-material";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Utility } from "@/utils";
 
@@ -27,22 +28,22 @@ interface StatsCardProps {
     value: string;
     icon: React.ReactNode;
     color: string;
-    onClick?: () => void;
+    href?: string;
 }
 
-const StatsCard: React.FC<StatsCardProps> = ( { title, value, icon, color, onClick } ) => (
-    <Card
-        sx={{
-            cursor: onClick ? 'pointer' : 'default',
-            transition: 'all 0.3s ease',
-            '&:hover': {
-                transform: onClick ? 'translateY(-4px)' : 'none',
-                boxShadow: onClick ? 4 : 1,
-            }
-        }}
-        onClick={onClick}
-    >
-        <CardContent>
+const StatsCard: React.FC<StatsCardProps> = ( { title, value, icon, color, href } ) => {
+    const card = (
+        <Card
+            sx={{
+                cursor: href ? 'pointer' : 'default',
+                transition: 'all 0.3s ease',
+                '&:hover': {
+                    transform: href ? 'translateY(-4px)' : 'none',
+                    boxShadow: href ? 4 : 1,
+                }
+            }}
+        >
+            <CardContent>
             <Stack direction="row" alignItems="center" justifyContent="space-between">
                 <Box>
                     <Typography color="textSecondary" gutterBottom variant="overline">
@@ -67,7 +68,13 @@ const StatsCard: React.FC<StatsCardProps> = ( { title, value, icon, color, onCli
             </Stack>
         </CardContent>
     </Card>
-);
+    );
+    return href ? (
+        <Link href={href} style={{ textDecoration: 'none', display: 'block' }}>
+            {card}
+        </Link>
+    ) : card;
+};
 
 export default function SuperAdminDashboard (): React.JSX.Element {
     const router = useRouter();
@@ -95,28 +102,28 @@ export default function SuperAdminDashboard (): React.JSX.Element {
             title: "Create Company",
             description: "Add a new company to the system",
             icon: <Business sx={{ fontSize: 40 }} />,
-            action: () => router.push( "/company" ),
+            href: "/company",
             color: "#1976d2"
         },
         {
             title: "Create User",
             description: "Add a new user account",
             icon: <People sx={{ fontSize: 40 }} />,
-            action: () => router.push( "/users" ),
+            href: "/users",
             color: "#2e7d32"
         },
         {
             title: "View Companies",
             description: "Manage all companies",
             icon: <List sx={{ fontSize: 40 }} />,
-            action: () => router.push( "/company" ),
+            href: "/company",
             color: "#ed6c02"
         },
         {
             title: "View Users",
             description: "Manage all users",
             icon: <People sx={{ fontSize: 40 }} />,
-            action: () => router.push( "/users" ),
+            href: "/users",
             color: "#9c27b0"
         },
     ];
@@ -155,7 +162,7 @@ export default function SuperAdminDashboard (): React.JSX.Element {
                         value={dashboardStats.totalCompanies}
                         icon={<Business sx={{ color: 'white' }} />}
                         color="#1976d2"
-                        onClick={() => router.push( '/company' )}
+                        href="/company"
                     />
                 </Grid>
                 <Grid item xs={12} sm={6} md={3}>
@@ -164,7 +171,7 @@ export default function SuperAdminDashboard (): React.JSX.Element {
                         value={dashboardStats.totalUsers}
                         icon={<People sx={{ color: 'white' }} />}
                         color="#2e7d32"
-                        onClick={() => router.push( '/users' )}
+                        href="/users"
                     />
                 </Grid>
                 <Grid item xs={12} sm={6} md={3}>
@@ -193,7 +200,12 @@ export default function SuperAdminDashboard (): React.JSX.Element {
                 {quickActions.map( ( action, index ) => (
                     <Grid item xs={12} sm={6} md={3} key={index}>
                         <Paper
+                            component={Link}
+                            href={action.href}
                             sx={{
+                                display: 'block',
+                                textDecoration: 'none',
+                                color: 'inherit',
                                 p: 3,
                                 textAlign: 'center',
                                 cursor: 'pointer',
@@ -205,7 +217,6 @@ export default function SuperAdminDashboard (): React.JSX.Element {
                                     backgroundColor: `${ action.color }08`,
                                 },
                             }}
-                            onClick={action.action}
                         >
                             <Box
                                 sx={{

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useCallback } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "@/redux/store";
@@ -221,9 +222,10 @@ const LoanProviderPage = () => {
             }}
           />
           <Button
+            component={Link}
+            href="/loan-provider/create"
             variant="contained"
             startIcon={<PersonAddRounded />}
-            onClick={() => router.push("/loan-provider/create")}
             sx={{
               borderRadius: "100px",
               px: { xs: 2, sm: 3 },
@@ -407,9 +409,10 @@ const LoanProviderPage = () => {
                         Delete
                       </Button>
                       <Button
+                        component={Link}
+                        href={`/loan-provider/edit/${provider.id}`}
                         fullWidth
                         size="small"
-                        onClick={() => router.push(`/loan-provider/edit/${provider.id}`)}
                         startIcon={<EditRounded sx={{ fontSize: "16px !important" }} />}
                         sx={{
                           textTransform: "none",

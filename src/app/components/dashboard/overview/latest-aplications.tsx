@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import type { SxProps } from "@mui/material/styles";
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
@@ -48,7 +48,6 @@ export function LatestApplications({
   >([]);
   const [selectedCompany, setSelectedCompany] = useState<string>("");
   const [apiEndpoint, setApiEndpoint] = useState<string>("get-customer-loan-applications");
-  const router = useRouter();
   const isMobile = useMediaQuery("(max-width:600px)");
   const isTab = useMediaQuery("(min-width:601px) and (max-width:1200px)");
 
@@ -118,10 +117,6 @@ export function LatestApplications({
       setApplications((prev: any) => (prev && prev.length > 0 ? [] : prev));
     }
   }, [data?.results, getApplicationsError]);
-
-  const handleViewAllClick = () => {
-    router.push("/");
-  };
 
   return (
     <Paper
@@ -322,11 +317,12 @@ export function LatestApplications({
       >
         <CardActions sx={{ justifyContent: "flex-end", p: { xs: 1, sm: 2 } }}>
           <Button
+            component={Link}
+            href="/"
             color="inherit"
             endIcon={<ArrowRightIcon />}
             size="small"
             variant="text"
-            onClick={handleViewAllClick}
             sx={{
               width: { xs: "120px", sm: "15vw", md: "8vw" },
               fontSize: { xs: "0.8rem", sm: "0.9rem" },

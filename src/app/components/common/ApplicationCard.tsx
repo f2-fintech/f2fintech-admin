@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
+import Link from "next/link";
 import {
   Grid,
   Button,
@@ -1024,8 +1025,15 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
               {handleStartClick && decodedToken()?.role !== "sales" && (
                 <Tooltip title="Visit Ticket" arrow>
                   <Button
+                    component={Link}
+                    href={customerApplication.ticketId ? `/ticket/${customerApplication.ticketId}` : "#"}
                     size="small"
-                    onClick={(e) => { e.stopPropagation(); handleStartClick(customerApplication.ticketId); }}
+                    onClick={(e: React.MouseEvent) => {
+                      e.stopPropagation();
+                      if (!customerApplication.ticketId) {
+                        e.preventDefault();
+                      }
+                    }}
                     startIcon={userRole === "admin" ? undefined : <OpenInNew fontSize="small" />}
                     sx={{
                       textTransform: 'none',
@@ -1938,13 +1946,15 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
                 <>
                   {userRole !== "sales" && (
                     <Button
+                      component={Link}
+                      href={`/ticket/${customerApplication.ticketId}`}
                       size="small"
                       startIcon={<OpenInNew fontSize="small" />}
                       sx={{
                         flex: 1, textTransform: "none", borderRadius: 2, py: 0.8, fontSize: "0.8rem", fontWeight: 700,
                         color: "#1976D2", bgcolor: "rgba(25, 118, 210, 0.08)", "&:hover": { bgcolor: "rgba(25, 118, 210, 0.15)", color: "#1565C0" },
                       }}
-                      onClick={(e) => { e.stopPropagation(); handleStartClick(customerApplication.ticketId); }}
+                      onClick={(e: React.MouseEvent) => { e.stopPropagation(); }}
                     >
                       Visit
                     </Button>
@@ -2475,10 +2485,12 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
                 userRole !== "sales" && (
                   <Tooltip title="Visit Ticket">
                     <Button
+                      component={Link}
+                      href={`/ticket/${customerApplication.ticketId}`}
                       size="small"
-                      onClick={() =>
-                        handleStartClick(customerApplication.ticketId)
-                      }
+                      onClick={(e: React.MouseEvent) => {
+                        e.stopPropagation();
+                      }}
                       startIcon={userRole === "admin" ? undefined : <OpenInNew fontSize="small" />}
                       sx={{
                         textTransform: 'none',

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import AppBar from "@mui/material/AppBar";
 import Toolbar from "@mui/material/Toolbar";
@@ -1022,6 +1023,8 @@ export function AppBarNav(): React.JSX.Element {
                           return (
                             <React.Fragment key={notif.id}>
                               <Box
+                                component={Link}
+                                href={`/?search=${app.applicationNo}`}
                                 onClick={() => {
                                   // mark this one as seen
                                   const updated = new Set(seenIds);
@@ -1029,9 +1032,9 @@ export function AppBarNav(): React.JSX.Element {
                                   setSeenIds(updated);
                                   saveSeenIds(updated);
                                   handleNotifClose();
-                                  router.push(`/?search=${app.applicationNo}`);
                                 }}
                                 sx={{
+                                  textDecoration: "none",
                                   px: 3,
                                   py: 2,
                                   cursor: "pointer",
@@ -1088,15 +1091,17 @@ export function AppBarNav(): React.JSX.Element {
                           return (
                             <React.Fragment key={notif.id}>
                               <Box
+                                component={Link}
+                                href={`/ticket/${ticket.ticket_id}`}
                                 onClick={() => {
                                   const updated = new Set(seenIds);
                                   updated.add(notif.id);
                                   setSeenIds(updated);
                                   saveSeenIds(updated);
                                   handleNotifClose();
-                                  router.push(`/ticket/${ticket.ticket_id}`);
                                 }}
                                 sx={{
+                                  textDecoration: "none",
                                   px: 3,
                                   py: 2,
                                   cursor: "pointer",

@@ -1196,6 +1196,8 @@ const HomeContent: React.FC = () => {
                 </Grid>
               )}
 
+              {swrLoading && <Loader inline />}
+
               {!hasMoreData && !swrLoading && (
                 <Typography
                   sx={{
@@ -1212,7 +1214,7 @@ const HomeContent: React.FC = () => {
           )}
         </Box>
       </Box>
-      {(swrLoading || isDeleting) && <Loader />}
+      {(isDeleting || (swrLoading && !filteredCustomers?.length)) && <Loader />}
       <Toast
         alerting={toast.toastAlert}
         message={toast.toastMessage}

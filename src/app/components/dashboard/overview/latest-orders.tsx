@@ -26,12 +26,13 @@ import {
 } from "@mui/icons-material";
 
 import dayjs from "dayjs";
+import useSWR from "swr";
+import { fetcher } from "@/apis/apiClient";
 import { useGetUsers } from "@/hooks/user";
-import { useGetTickets } from "@/hooks/ticket";
 import type { SxProps } from "@mui/material/styles";
 import { Utility } from "@/utils";
 import { ArrowRightIcon } from "@mui/x-date-pickers";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { User, UserData } from "@/types/user";
 
 export interface LatestUsersProps {
@@ -45,20 +46,26 @@ export function LatestOrders({ sx }: LatestUsersProps): React.JSX.Element {
     6
   );
 
-  // Fetch only tickets for the current month to avoid loading 500 records
+  // Fetch lightweight per-agent disbursed counts for the current month (filtered by disbursed_at)
   const currentMonthStart = dayjs().startOf("month").format("YYYY-MM-DD");
   const currentMonthEnd = dayjs().endOf("month").format("YYYY-MM-DD");
 
-  const { value: tickets, swrLoading: ticketsLoading } = useGetTickets(
-    `get-all-tickets`,
-    1,
-    100,
-    "",
-    currentMonthStart,
-    currentMonthEnd
+  const {
+    data: disbursedCountsResponse,
+    error: disbursedCountsError,
+    isValidating: disbursedCountsValidating,
+  } = useSWR<{ data?: Record<string, number> }>(
+    `dashboard/tickets/disbursed-counts-by-agent?startDate=${currentMonthStart}&endDate=${currentMonthEnd}`,
+    fetcher,
+    {
+      refreshInterval: 3600000,
+      revalidateOnFocus: false,
+      dedupingInterval: 1000,
+    }
   );
+  const ticketsLoading =
+    !disbursedCountsError && !disbursedCountsResponse && disbursedCountsValidating;
 
-  const router = useRouter();
   const { capitalizeFirstLetter, decodedToken } = Utility();
   const isMobile = useMediaQuery("(max-width:600px)");
   const isTab = useMediaQuery("(min-width:601px) and (max-width:1200px)");
@@ -68,19 +75,11 @@ export function LatestOrders({ sx }: LatestUsersProps): React.JSX.Element {
   const canViewAllUsers = role === "admin" || role === "super admin";
 
   const getTicketCounts = (userId: string | number) => {
-    if (!tickets?.results) return { done: 0 };
-    const userTickets = tickets.results.filter(
-      (ticket) => ticket.user_id == userId
-    );
+    const countsByAgent = disbursedCountsResponse?.data;
+    if (!countsByAgent) return { done: 0 };
     return {
-      done: userTickets.filter(
-        (ticket) => ticket.ticketStatus.toLowerCase() === "disbursed"
-      ).length,
+      done: Number(countsByAgent[String(userId)] || 0),
     };
-  };
-
-  const handleViewAllClick = () => {
-    router.push("/users");
   };
 
   return (
@@ -306,11 +305,12 @@ export function LatestOrders({ sx }: LatestUsersProps): React.JSX.Element {
           }}
         >
           <Button
+            component={Link}
+            href="/users"
             color="inherit"
             endIcon={<ArrowRightIcon />}
             size="small"
             variant="text"
-            onClick={handleViewAllClick}
             sx={{
               width: { xs: "140px", sm: "15vw", md: "8vw" },
               fontSize: { xs: "0.8rem", sm: "0.9rem" },
