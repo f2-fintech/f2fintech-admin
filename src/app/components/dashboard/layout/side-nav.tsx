@@ -45,7 +45,7 @@ function filterForRole(items: NavItemConfig[], userRole: string): NavItemConfig[
       if (userRole === "super admin") return ["Company", "Users", "Teams"].includes(item.title ?? "");
       if (userRole === "admin")       return !["Company"].includes(item.title ?? "");
       if (userRole === "sales")       return ["Dashboard", "Applications"].includes(item.title ?? "");
-      if (userRole === "operations")  return item.title === "Applications";
+      if (userRole === "operations")  return ["Dashboard", "Applications"].includes(item.title ?? "");
       if (userRole === "credit")      return item.title === "Applications";
       if (["Users", "Loan Provider", "Archived", "Company", "Teams", "Secured Loans"].includes(item.title ?? "")) return false;
       return true;

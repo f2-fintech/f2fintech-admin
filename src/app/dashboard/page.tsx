@@ -1889,6 +1889,255 @@ function AdminDashboard() {
   );
 }
 
+function OperationsDashboard() {
+  const { decodedToken, getCookies, capitalizeEachWord } = Utility();
+  const cookies = getCookies() as Record<string, string>;
+  const userToken = cookies.oms_cookie || cookies.token;
+  const { id, role, username, name } = decodedToken(userToken) || {};
+
+  const todayDate = new Date().toLocaleDateString("en-CA");
+  const [date, setDate] = useState<string | null>(todayDate);
+  const [selectedMonth, setSelectedMonth] = useState<string>("");
+
+  const [counts, setCounts] = useState<{ [key: string]: number }>({});
+  const [newApps, setNewApps] = useState<{ count?: number; amount?: number }>({});
+  const [approvedData, setApprovedData] = useState<any>({});
+  const [disbursedData, setDisbursedData] = useState<any>({});
+  const [abndData, setAbndData] = useState<any>({});
+
+  const currentYear = new Date().getFullYear();
+
+  const [selectedCompany, setSelectedCompany] = useState<string>(
+    typeof window !== "undefined" ? localStorage.getItem("selectedCompanyId") || "" : ""
+  );
+
+  useEffect(() => {
+    const handleGlobalCompanyChange = (event: any) => setSelectedCompany(event.detail);
+    window.addEventListener("companyChanged", handleGlobalCompanyChange);
+    return () => {
+      window.removeEventListener("companyChanged", handleGlobalCompanyChange);
+    };
+  }, []);
+
+  const rawName = name || username || "User";
+  const displayName = rawName ? capitalizeEachWord(rawName) : "";
+
+  const handleMonthChange = (e: any) => {
+    let newMonth = e.target.value;
+    if (newMonth && newMonth !== "") setDate("");
+    if (newMonth === "All") newMonth = "";
+    setSelectedMonth(newMonth);
+  };
+
+  const handleDateChange = (e: any) => {
+    const newDate = e.target.value;
+    setDate(newDate);
+    if (newDate && newDate !== "") setSelectedMonth("");
+  };
+
+  useEffect(() => {
+    if (!id) return;
+    const loadData = async () => {
+      try {
+        const [aggCounts, freshApps, approved, disbursed, abnd] = await Promise.all([
+          fetchAggregateTicketCounts(
+            date || undefined,
+            selectedMonth || undefined,
+            selectedMonth ? currentYear.toString() : undefined,
+            id,
+            selectedCompany || undefined
+          ),
+          fetchTotalNewApplication(
+            selectedMonth || undefined,
+            selectedMonth ? currentYear : undefined,
+            date || undefined
+          ),
+          fetchTotalTickets("approved", id, role, date || undefined, selectedMonth || undefined, selectedMonth ? currentYear.toString() : undefined, selectedCompany || undefined),
+          fetchTotalTickets("disbursed", id, role, date || undefined, selectedMonth || undefined, selectedMonth ? currentYear.toString() : undefined, selectedCompany || undefined),
+          fetchTotalTickets("abnd", id, role, date || undefined, selectedMonth || undefined, selectedMonth ? currentYear.toString() : undefined, selectedCompany || undefined),
+        ]);
+        setCounts(aggCounts || {});
+        setNewApps(freshApps || {});
+        setApprovedData(typeof approved === "object" && approved !== null ? approved : { count: approved, amount: null });
+        setDisbursedData(typeof disbursed === "object" && disbursed !== null ? disbursed : { count: disbursed, amount: null });
+        setAbndData(typeof abnd === "object" && abnd !== null ? abnd : { count: abnd, amount: null });
+      } catch (err) {
+        console.error("Failed to fetch operations dashboard counts:", err);
+      }
+    };
+    loadData();
+  }, [date, selectedMonth, selectedCompany, id, role]);
+
+  const getLink = (status: string) => {
+    const base = `/ticket?status=${encodeURIComponent(status)}`;
+    if (selectedMonth) {
+      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const monthIndex = monthNames.indexOf(selectedMonth);
+      const year = new Date().getFullYear();
+      const pad = (n: number) => String(n).padStart(2, "0");
+      const firstDay = `${year}-${pad(monthIndex + 1)}-01`;
+      const lastDate = new Date(year, monthIndex + 1, 0);
+      const lastDay = `${year}-${pad(monthIndex + 1)}-${pad(lastDate.getDate())}`;
+      return `${base}&month=${encodeURIComponent(selectedMonth)}&startDate=${firstDay}&endDate=${lastDay}`;
+    }
+    if (date) return `${base}&startDate=${date}&endDate=${date}`;
+    return `${base}&startDate=all&endDate=all`;
+  };
+
+  const getFreshAppsLink = () => {
+    if (selectedMonth) {
+      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const monthIndex = monthNames.indexOf(selectedMonth);
+      const year = new Date().getFullYear();
+      const pad = (n: number) => String(n).padStart(2, "0");
+      const firstDay = `${year}-${pad(monthIndex + 1)}-01`;
+      const lastDate = new Date(year, monthIndex + 1, 0);
+      const lastDay = `${year}-${pad(monthIndex + 1)}-${pad(lastDate.getDate())}`;
+      return `/home?month=${encodeURIComponent(selectedMonth)}&startDate=${firstDay}&endDate=${lastDay}`;
+    }
+    if (date) return `/home?startDate=${date}&endDate=${date}`;
+    return "/home";
+  };
+
+  return (
+    <Box sx={{ p: 3, maxWidth: 1600, margin: '0 auto' }}>
+      {/* Top Filter Bar */}
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4, flexWrap: 'wrap', gap: 2 }}>
+        <Box>
+          <Typography variant="h4" sx={{ fontWeight: 800, color: '#0d1b54', letterSpacing: '-0.5px' }}>
+            {getGreetingByHour(new Date().getHours())} {displayName}
+          </Typography>
+          <LiveClock />
+        </Box>
+        <Box sx={{ display: 'flex', gap: 2 }}>
+          <FormControl size="small" sx={{ minWidth: 150 }}>
+            <InputLabel>Month</InputLabel>
+            <Select value={selectedMonth} onChange={handleMonthChange} label="Month" sx={{ bgcolor: '#fff' }}>
+              <MenuItem value="All">All Months</MenuItem>
+              {["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].map(m => (
+                <MenuItem key={m} value={m}>{m}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <TextField
+            label="Date"
+            type="date"
+            value={date || ""}
+            onChange={handleDateChange}
+            size="small"
+            sx={{ bgcolor: '#fff', minWidth: 150 }}
+            InputLabelProps={{ shrink: true }}
+          />
+        </Box>
+      </Box>
+
+      {/* Section 1: Ticket Overview */}
+      <Typography variant="h6" sx={{ fontWeight: 600, color: '#334155', mb: 2 }}>Ticket Overview</Typography>
+      <Grid container spacing={2} sx={{ mb: 4 }}>
+        <Grid item xs={12} sm={6} md={4}>
+          <StatCard
+            title="Fresh Applications"
+            value={newApps.count || 0}
+            icon={FiberNewIcon}
+            color="#00e5ff"
+            link={getFreshAppsLink()}
+            tooltip="Fresh applications available to pick"
+          />
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
+          <StatCard
+            title="My Tickets"
+            value={counts['total'] || 0}
+            icon={FilterListRounded}
+            color="#cddc39"
+            link={getLink('all')}
+            tooltip="Total tickets picked by you"
+          />
+        </Grid>
+      </Grid>
+
+      {/* Section 2: Active Pipeline */}
+      <Typography variant="h6" sx={{ fontWeight: 600, color: '#334155', mb: 2 }}>Active Pipeline</Typography>
+      <Grid container spacing={2} sx={{ mb: 4 }}>
+        <Grid item xs={12} sm={6} md={4}>
+          <StatCard title="Under Credit Review" value={counts['under credit review'] || 0} icon={WorkHistoryIcon} color="#8bc34a" link={getLink('under credit review')} tooltip="" />
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
+          <StatCard title="Operations" value={counts['operations'] || 0} icon={LoginRounded} color="#ffa726" link={getLink('operations')} tooltip="" />
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
+          <StatCard title="Pendency in File" value={counts['pendency in file'] || 0} icon={PendingActionsIcon} color="#ff7043" link={getLink('pendency in file')} tooltip="" />
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
+          <StatCard title="File Send to Banker" value={counts['file send to banker'] || 0} icon={SendRounded} color="#827717" link={getLink('file send to banker')} tooltip="" />
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
+          <StatCard title="Awaiting Banker Response" value={counts['file sent to banker - awaiting response'] || 0} icon={SendTimeExtensionIcon} color="#9e9d24" link={getLink('file sent to banker - awaiting response')} tooltip="" />
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
+          <StatCard title="Hold" value={counts['hold'] || 0} icon={PauseCircleOutlineRounded} color="#1a237e" link={getLink('hold')} tooltip="" />
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
+          <StatCard title="To be Approved" value={counts['to be approved'] || 0} icon={ThumbUpRounded} color="#26c6da" link={getLink('to be approved')} tooltip="" />
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
+          <StatCard title="To be Disbursed" value={counts['to be disbursed'] || 0} icon={ForwardRounded} color="#a5d6a7" link={getLink('to be disbursed')} tooltip="" />
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
+          <StatCard title="Carry Forward" value={counts['carry forward'] || 0} icon={SendTimeExtensionIcon} color="#795548" link={getLink('carry forward')} tooltip="" />
+        </Grid>
+      </Grid>
+
+      {/* Section 3: Final Outcomes */}
+      <Typography variant="h6" sx={{ fontWeight: 600, color: '#334155', mb: 2 }}>Final Outcomes</Typography>
+      <Grid container spacing={2} sx={{ mb: 4 }}>
+        <Grid item xs={12} sm={6} md={4}>
+          <StatCard title="Approved" value={approvedData.count || 0} amount={approvedData.amount} icon={AccountBalanceRounded} color="#69f0ae" link={getLink('approved')} tooltip="Funds Approved" />
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
+          <StatCard
+            title="Gross Disbursed"
+            value={disbursedData.count || 0}
+            amount={disbursedData.grossAmount ?? disbursedData.amount}
+            icon={ReportRounded}
+            color="#ff9800"
+            link={getLink('disbursed')}
+            tooltip="Gross Funds Disbursed"
+          />
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
+          <StatCard
+            title="Net Disbursed"
+            value={disbursedData.count || 0}
+            amount={disbursedData.netAmount ?? disbursedData.amount}
+            icon={AccountBalanceWalletRounded}
+            color="#00bcd4"
+            link={getLink('disbursed')}
+            tooltip="Net Funds Disbursed"
+          />
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
+          <StatCard
+            title="ABND"
+            value={abndData.count ?? (counts['abnd'] || 0)}
+            amount={abndData.amount}
+            icon={FactCheckRounded}
+            color="#64748b"
+            link={getLink('abnd')}
+            tooltip="Approved But Not Disbursed"
+          />
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
+          <StatCard title="Rejected" value={counts['rejected'] || 0} icon={CancelRounded} color="#dd2c00" link={getLink('rejected')} tooltip="Rejected Tickets" />
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
+          <StatCard title="Drop" value={counts['drop'] || 0} icon={DeleteForeverRounded} color="#ff6e40" link={getLink('drop')} tooltip="Dropped Tickets" />
+        </Grid>
+      </Grid>
+    </Box>
+  );
+}
+
 export default function Page(): React.JSX.Element {
   const [isMounted, setIsMounted] = useState(false);
   const { decodedToken } = Utility();
@@ -1905,6 +2154,10 @@ export default function Page(): React.JSX.Element {
 
   if (role === 'sales') {
     return <SalesDashboard />;
+  }
+
+  if (role === 'operations') {
+    return <OperationsDashboard />;
   }
 
   if (role === 'sub admin') {

@@ -370,6 +370,17 @@ const HomeContent: React.FC = () => {
     return applications;
   }, [customerApplication, userRole, userCompanyId, selectedCompany]);
 
+  // Auto-load next page when compact rows fit inside viewport (no scrollbar to trigger scroll event)
+  useEffect(() => {
+    if (swrLoading || !hasMoreData || debouncedSearchTerm || !filteredCustomers.length) return;
+    const rafId = window.requestAnimationFrame(() => {
+      if (document.documentElement.scrollHeight <= window.innerHeight + 100) {
+        setCurrentPage((prevPage) => prevPage + 1);
+      }
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [swrLoading, hasMoreData, debouncedSearchTerm, filteredCustomers.length, currentPage]);
+
   // Update the count display to show total count from backend
   const displayCount = useMemo(() => {
     return customerApplication?.count || 0;
@@ -511,11 +522,11 @@ const HomeContent: React.FC = () => {
               alignItems: "center",
               backgroundColor: "#fff",
               border: "1px solid #e2e8f0",
-              borderRadius: "16px",
+              borderRadius: "12px",
               boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
-              p: 1.5,
+              p: 1.25,
               flexDirection: { xs: "column", sm: "column", md: "row" },
-              gap: 2.5,
+              gap: 1.5,
               width: "100%",
               boxSizing: "border-box"
             }}
@@ -526,7 +537,7 @@ const HomeContent: React.FC = () => {
                 component="div"
                 sx={{
                   fontWeight: 700,
-                  fontSize: { xs: "1.3rem", md: "1.5rem" },
+                  fontSize: { xs: "1.05rem", md: "1.2rem" },
                   whiteSpace: "nowrap",
                   color: "#1a2340",
                 }}
@@ -535,13 +546,13 @@ const HomeContent: React.FC = () => {
               </Typography>
             </Box>
 
-            <Box sx={{ display: { xs: 'none', md: 'block' }, width: "1px", height: "32px", bgcolor: "#e2e8f0" }} />
+            <Box sx={{ display: { xs: 'none', md: 'block' }, width: "1px", height: "28px", bgcolor: "#e2e8f0" }} />
 
             {/* Search and Filters Row */}
             <Box
               sx={{
                 display: "flex",
-                gap: 1.5,
+                gap: 1.25,
                 alignItems: "center",
                 flexWrap: "wrap",
                 flex: 1,
@@ -559,9 +570,10 @@ const HomeContent: React.FC = () => {
                 onChange={(e) => setSearchTerm(e.target.value)}
                 sx={{
                   flex: 1,
-                  minWidth: { xs: "100%", sm: 250, md: 300 },
+                  minWidth: { xs: "100%", sm: 200, md: 240 },
                   "& .MuiOutlinedInput-root": {
-                    borderRadius: "20px",
+                    height: "40px",
+                    borderRadius: "10px",
                     backgroundColor: "#f8fafc",
                     transition: "all 0.2s ease",
                     "& fieldset": { border: "1px solid #e2e8f0" },
@@ -576,8 +588,8 @@ const HomeContent: React.FC = () => {
                     }
                   },
                   "& .MuiOutlinedInput-input": {
-                    py: 1,
-                    fontSize: "0.85rem",
+                    py: 0,
+                    fontSize: "0.82rem",
                     fontWeight: 500,
                     color: "#334155"
                   }
@@ -771,8 +783,8 @@ const HomeContent: React.FC = () => {
                         backgroundColor: "#e0e7ff",
                         color: "#3730a3",
                         border: "1px solid #c7d2fe",
-                        borderRadius: "12px",
-                        height: "36px",
+                        borderRadius: "10px",
+                        height: "40px",
                         fontWeight: 600,
                         fontSize: "0.8rem",
                         px: 0.5,
@@ -799,17 +811,19 @@ const HomeContent: React.FC = () => {
                 }
               }}
               sx={{
-                height: "48px",
-                borderRadius: "16px",
+                height: "40px",
+                borderRadius: "10px",
                 textTransform: "none",
                 fontWeight: 600,
-                px: 3,
+                fontSize: "0.82rem",
+                whiteSpace: "nowrap",
+                px: 2.25,
                 bgcolor: "#3f50b5",
-                boxShadow: "0 4px 14px rgba(63,80,181,0.2)",
+                boxShadow: "0 2px 8px rgba(63,80,181,0.2)",
                 transition: "all 0.2s ease",
                 "&:hover": {
                   bgcolor: "#303f9f",
-                  boxShadow: "0 6px 20px rgba(63,80,181,0.3)",
+                  boxShadow: "0 4px 12px rgba(63,80,181,0.28)",
                   transform: "translateY(-1px)",
                 }
               }}
@@ -832,11 +846,13 @@ const HomeContent: React.FC = () => {
                   }
                 }}
                 sx={{
-                  height: "48px",
-                  borderRadius: "16px",
+                  height: "40px",
+                  borderRadius: "10px",
                   textTransform: "none",
                   fontWeight: 600,
-                  px: 3,
+                  fontSize: "0.82rem",
+                  whiteSpace: "nowrap",
+                  px: 2.25,
                   borderColor: "#c7d2fe",
                   color: "#3f50b5",
                   bgcolor: "#fff",
@@ -861,10 +877,10 @@ const HomeContent: React.FC = () => {
               alignItems: "center",
               backgroundColor: "#fff",
               border: "1px solid #c7d2fe",
-              borderRadius: "16px",
+              borderRadius: "10px",
               boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
-              p: 0.5,
-              height: "48px",
+              p: 0.375,
+              height: "40px",
               boxSizing: "border-box",
             }}
           >
@@ -874,8 +890,8 @@ const HomeContent: React.FC = () => {
                 sx={{
                   color: toggleListView === "grid" ? "primary.main" : "action.disabled",
                   backgroundColor: toggleListView === "grid" ? "action.selected" : "transparent",
-                  borderRadius: "8px",
-                  p: 1,
+                  borderRadius: "7px",
+                  p: 0.75,
                   transition: "all 0.2s ease",
                   "&:hover": {
                     backgroundColor: toggleListView === "grid" ? "primary.light" : "action.hover",
@@ -892,8 +908,8 @@ const HomeContent: React.FC = () => {
                 sx={{
                   color: toggleListView === "list" ? "primary.main" : "action.disabled",
                   backgroundColor: toggleListView === "list" ? "action.selected" : "transparent",
-                  borderRadius: "8px",
-                  p: 1,
+                  borderRadius: "7px",
+                  p: 0.75,
                   transition: "all 0.2s ease",
                   "&:hover": {
                     backgroundColor: toggleListView === "list" ? "primary.light" : "action.hover",
@@ -910,8 +926,8 @@ const HomeContent: React.FC = () => {
                 sx={{
                   color: toggleListView === "table" ? "primary.main" : "action.disabled",
                   backgroundColor: toggleListView === "table" ? "action.selected" : "transparent",
-                  borderRadius: "8px",
-                  p: 1,
+                  borderRadius: "7px",
+                  p: 0.75,
                   transition: "all 0.2s ease",
                   "&:hover": {
                     backgroundColor: toggleListView === "table" ? "primary.light" : "action.hover",
@@ -981,146 +997,127 @@ const HomeContent: React.FC = () => {
               {toggleListView === "table" ? (
                 <TableContainer
                   component={Paper}
-                  elevation={2}
+                  elevation={0}
                   sx={{
-                    borderRadius: 2,
+                    borderRadius: "10px",
+                    border: "1px solid #e2e8f0",
                     overflowX: "auto",
                     width: "100%",
-                    maxWidth: {
-                      xs: "90vw",
-                      md: "100vw",
-                      sm: "90vw",
-                      lg: "100vw",
-                    },
+                    maxWidth: "100%",
+                    bgcolor: "#fff",
                   }}
                 >
                   <Table
+                    size="small"
                     sx={{
+                      width: "100%",
+                      minWidth: 1080,
                       tableLayout: "auto",
-                      minWidth: { xs: 650, sm: 750, md: 900 },
                       "& .MuiTableCell-root": {
-                        padding: { xs: "4px", sm: "6px", md: "8px" },
-                        fontSize: { xs: "0.75rem", sm: "0.875rem", md: "1rem" },
-                        wordWrap: "break-word",
-                        whiteSpace: "nowrap",
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        maxWidth: { xs: "80px", sm: "120px", md: "150px" },
+                        padding: "8px 6px",
+                        fontSize: "0.75rem",
+                        lineHeight: 1.3,
+                        borderBottom: "1px solid #f1f5f9",
                       },
                       "& .MuiTableCell-head": {
-                        padding: "10px 12px",
+                        padding: "12px 7px",
+                        fontSize: "0.82rem",
+                        fontWeight: 600,
+                        letterSpacing: "0.01em",
+                        textTransform: "none",
+                        color: "white",
+                        whiteSpace: "nowrap",
                         position: "relative",
+                        borderBottom: "none",
                       },
                       "& .MuiTableCell-head:not(:last-child)::after": {
                         content: '""',
                         position: "absolute",
                         right: 0,
-                        top: "25%",
-                        bottom: "25%",
-                        width: "2px",
-                        backgroundColor: "rgba(255, 255, 255, 0.5)",
-                        boxShadow: "1px 0 4px rgba(0,0,0,0.3)",
-                        borderRadius: "2px",
+                        top: "26%",
+                        bottom: "26%",
+                        width: "1px",
+                        backgroundColor: "rgba(255, 255, 255, 0.32)",
                       },
                     }}
                   >
                     <TableHead>
                       <TableRow sx={{ background: "#3f50b5" }}>
                         {/* S.no */}
-                        <TableCell
-                          sx={{
-                            fontWeight: 600,
-                            color: "white",
-                            fontSize: { xs: "0.75rem", sm: "0.875rem", md: "1rem" },
-                            wordWrap: "break-word",
-                            minWidth: { xs: "60px", sm: "30px", md: "10px" },
-                          }}
-                        >
+                        <TableCell align="center" sx={{ width: 36 }}>
                           S.no
                         </TableCell>
 
                         {/* Channel */}
-                        <TableCell
-                          align="center"
-                          sx={{
-                            fontWeight: 600,
-                            color: "white",
-                            fontSize: { xs: "0.75rem", sm: "0.875rem", md: "0.95rem" },
-                            whiteSpace: "nowrap",
-                            minWidth: "110px",
-                            px: 1,
-                          }}
-                        >
+                        <TableCell align="center" sx={{ width: 112 }}>
                           Channel
                         </TableCell>
 
                         {/* Source */}
-                        <TableCell
-                          align="center"
-                          sx={{
-                            fontWeight: 600,
-                            color: "white",
-                            fontSize: { xs: "0.75rem", sm: "0.875rem", md: "0.95rem" },
-                            whiteSpace: "nowrap",
-                            width: "70px",
-                            px: 1,
-                          }}
-                        >
+                        <TableCell align="center" sx={{ width: 78 }}>
                           Source
                         </TableCell>
 
                         {/* Name */}
-                        <TableCell
-                          sx={{
-                            fontWeight: 600,
-                            color: "white",
-                            fontSize: "1rem",
-                            wordWrap: "break-word",
-                          }}
-                        >
+                        <TableCell sx={{ minWidth: 115, maxWidth: 140 }}>
                           Name
                         </TableCell>
 
                         {/* Email */}
                         {userRole !== "sales" && (
-                          <TableCell
-                            align="center"
-                            sx={{
-                              fontWeight: 600,
-                              color: "white",
-                              fontSize: "1rem",
-                              wordWrap: "break-word",
-                              whiteSpace: "normal",
-                            }}
-                          >
+                          <TableCell sx={{ minWidth: 130, maxWidth: 155 }}>
                             Email
                           </TableCell>
                         )}
 
                         {/* Amount */}
-                        <TableCell sx={{ fontWeight: 600, color: "white", fontSize: "1rem", wordWrap: "break-word" }}>Amount</TableCell>
+                        <TableCell align="right" sx={{ width: 96 }}>
+                          Amount
+                        </TableCell>
 
                         {/* Provider */}
-                        <TableCell sx={{ fontWeight: 600, color: "white", fontSize: "1rem", wordWrap: "break-word" }}>Provider</TableCell>
+                        <TableCell sx={{ width: 94 }}>
+                          Provider
+                        </TableCell>
 
                         {/* Loan Type */}
-                        <TableCell sx={{ fontWeight: 600, color: "white", fontSize: "1rem", wordWrap: "break-word", whiteSpace: "normal" }}>Loan Type</TableCell>
+                        <TableCell sx={{ width: 66 }}>
+                          Loan Type
+                        </TableCell>
 
                         {/* Lead Type */}
-                        <TableCell sx={{ fontWeight: 600, color: "white", fontSize: "1rem", wordWrap: "break-word", whiteSpace: "normal" }}>Lead Type</TableCell>
+                        <TableCell sx={{ width: 66 }}>
+                          Lead Type
+                        </TableCell>
 
                         {/* Tenure */}
-                        <TableCell sx={{ fontWeight: 600, color: "white", fontSize: "1rem", wordWrap: "break-word" }}>Tenure</TableCell>
+                        <TableCell sx={{ width: 64 }}>
+                          Tenure
+                        </TableCell>
 
                         {/* Location */}
-                        <TableCell sx={{ fontWeight: 600, color: "white", fontSize: "1rem", wordWrap: "break-word" }}>Location</TableCell>
+                        <TableCell sx={{ width: 98 }}>
+                          Location
+                        </TableCell>
 
-                        {/* Created At (was "Application Date") */}
-                        <TableCell sx={{ fontWeight: 600, color: "white", fontSize: "1rem", wordWrap: "break-word", whiteSpace: "normal" }}>Created At</TableCell>
+                        {/* Created At */}
+                        <TableCell sx={{ width: 82 }}>
+                          Created At
+                        </TableCell>
 
                         {/* Actions */}
                         {userRole !== "sales" && (
-                          <TableCell align="center" sx={{ fontWeight: 600, color: "white", fontSize: "1rem", wordWrap: "break-word" }}>
+                          <TableCell
+                            align="center"
+                            sx={{
+                              width: 72,
+                              position: "sticky",
+                              right: 0,
+                              zIndex: 2,
+                              bgcolor: "#3f50b5",
+                              boxShadow: "-2px 0 6px rgba(15, 23, 42, 0.12)",
+                            }}
+                          >
                             Actions
                           </TableCell>
                         )}

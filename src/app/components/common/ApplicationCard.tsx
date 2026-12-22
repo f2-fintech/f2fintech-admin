@@ -2083,34 +2083,51 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
         <TableRow
           key={customerApplication.customerId}
           sx={{
-            "&:nth-of-type(odd)": { backgroundColor: "rgba(0, 0, 0, 0.04)" },
-            "&:hover": { backgroundColor: "rgba(0, 0, 0, 0.08)" },
+            "&:nth-of-type(odd)": {
+              backgroundColor: "rgba(0, 0, 0, 0.04)",
+              "& .sticky-action-cell": { backgroundColor: "#f5f5f5" },
+            },
+            "&:nth-of-type(even)": {
+              backgroundColor: "#ffffff",
+              "& .sticky-action-cell": { backgroundColor: "#ffffff" },
+            },
+            "&:hover": {
+              backgroundColor: "rgba(0, 0, 0, 0.08)",
+              "& .sticky-action-cell": { backgroundColor: "#ebebeb" },
+            },
           }}
         >
-          <TableCell>
-            <Typography variant="body2" sx={{ fontWeight: "bold", whiteSpace: isTab ? "normal" : "", }}>
+          <TableCell align="center">
+            <Typography
+              variant="body2"
+              sx={{
+                fontWeight: "bold",
+                fontSize: "0.73rem",
+                whiteSpace: "nowrap",
+              }}
+            >
               {customerApplication.ticketId || index}
             </Typography>
           </TableCell>
 
           {/* Channel */}
-          <TableCell align="center" sx={{ minWidth: "110px", px: 1 }}>
+          <TableCell align="center" sx={{ px: 0.5 }}>
             <Tooltip title={customerApplication.companyName || "Financial Freedom"}>
               <Chip
                 label={capitalizeEachWord(customerApplication.companyName || (customerApplication.companyId ? `Company ${customerApplication.companyId}` : "Financial Freedom"))}
                 size="small"
                 sx={{
                   fontWeight: 600,
-                  fontSize: "0.72rem",
+                  fontSize: "0.66rem",
                   bgcolor: "#eef2ff",
                   color: "#3730a3",
                   border: "1px solid #c7d2fe",
                   borderRadius: "6px",
-                  height: "24px",
-                  maxWidth: "140px",
+                  height: "22px",
+                  maxWidth: "102px",
                   cursor: "default",
                   "& .MuiChip-label": {
-                    px: 1,
+                    px: 0.75,
                     overflow: "hidden",
                     textOverflow: "ellipsis",
                     whiteSpace: "nowrap",
@@ -2121,50 +2138,90 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
           </TableCell>
 
           {/* Source */}
-          <TableCell align="center" sx={{ width: "70px", whiteSpace: "nowrap", px: 1 }}>
+          <TableCell align="center" sx={{ width: "72px", whiteSpace: "nowrap", px: 0.5 }}>
             {getSourcePill(customerApplication.source || customerApplication.applicationSource)}
             {appliedByName && (
-              <Typography sx={{ fontSize: "0.6rem", color: getSourceColor(customerApplication.source || customerApplication.applicationSource), fontWeight: 600, mt: 0.3, lineHeight: 1 }}>
+              <Typography
+                title={capitalizeEachWord(appliedByName)}
+                sx={{
+                  fontSize: "0.6rem",
+                  color: getSourceColor(customerApplication.source || customerApplication.applicationSource),
+                  fontWeight: 600,
+                  mt: 0.3,
+                  lineHeight: 1.1,
+                  maxWidth: "70px",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                  mx: "auto",
+                }}
+              >
                 {capitalizeEachWord(appliedByName)}
               </Typography>
             )}
           </TableCell>
 
           {/* Name */}
-          <TableCell>
-            <Typography variant="body2" sx={{ fontWeight: "bold", whiteSpace: isTab ? "normal" : "normal", minWidth: isTab ? "15vw" : "", display: "flex", alignItems: "center", flexWrap: "wrap", gap: 1 }}>
-              {customerApplication.customerName?.toUpperCase()}
-            </Typography>
+          <TableCell sx={{ minWidth: 100, maxWidth: 120 }}>
+            <Tooltip title={customerApplication.customerName?.toUpperCase() || ""}>
+              <Typography
+                variant="body2"
+                sx={{
+                  fontWeight: 700,
+                  fontSize: "0.73rem",
+                  lineHeight: 1.25,
+                  whiteSpace: "normal",
+                  display: "-webkit-box",
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: "vertical",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                {customerApplication.customerName?.toUpperCase()}
+              </Typography>
+            </Tooltip>
           </TableCell>
 
           {/* Email */}
           {userRole !== "sales" && (
-            <TableCell align="center" sx={{ minWidth: isMobile ? "45vw" : isTab ? "15vw" : "10vw", maxWidth: "15vw" }}>
-              <Typography
-                variant="body2"
-                sx={{
-                  whiteSpace: "normal",
-                  wordBreak: "break-word",   // breaks inside long words
-                  overflowWrap: "anywhere", // ensures even long emails wrap
-                }}
+            <TableCell align="left" sx={{ minWidth: 115, maxWidth: 135 }}>
+              <Tooltip
+                title={
+                  userRole === "admin" || customerApplication.ticketStatus !== "disbursed"
+                    ? customerApplication.customerEmail || ""
+                    : ""
+                }
               >
-                {userRole === "admin" || customerApplication.ticketStatus !== "disbursed"
-                  ? customerApplication.customerEmail
-                  : "N/A"}
-              </Typography>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    fontSize: "0.72rem",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    display: "block",
+                    color: "#334155",
+                  }}
+                >
+                  {userRole === "admin" || customerApplication.ticketStatus !== "disbursed"
+                    ? customerApplication.customerEmail
+                    : "N/A"}
+                </Typography>
+              </Tooltip>
             </TableCell>
-
-          )
-          }
+          )}
 
           {/* Amount */}
-          <TableCell>
+          <TableCell align="right">
             <Typography
               variant="body2"
               sx={{
-                fontWeight: "medium",
+                fontWeight: 600,
                 color: "#00796B",
-                fontSize: ".9rem",
+                fontSize: "0.73rem",
+                whiteSpace: "nowrap",
+                fontVariantNumeric: "tabular-nums",
                 "&:hover": {
                   color: "#004D40",
                   cursor: "pointer",
@@ -2177,12 +2234,14 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
           </TableCell>
 
           {/* Provider */}
-          <TableCell>
+          <TableCell sx={{ width: 90, maxWidth: 96 }}>
             <Typography
               variant="body2"
+              title={customerApplication.applicationProvider || "N/A"}
               sx={{
                 color: "#6A0DAD",
                 fontWeight: 600,
+                fontSize: "0.72rem",
                 whiteSpace: "normal",
                 wordBreak: "break-word",
                 lineHeight: 1.2,
@@ -2191,7 +2250,6 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
                 WebkitBoxOrient: "vertical",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
-                width: isTab ? "8vw" : "8vw",
               }}
             >
               {customerApplication.applicationProvider || "N/A"}
@@ -2200,28 +2258,33 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
 
           {/* Ticket Status */}
           {!isApplication && (
-            <TableCell sx={{ minWidth: "130px", maxWidth: "160px" }}>
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+            <TableCell sx={{ width: 108, maxWidth: 118 }}>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.4 }}>
                 <Chip
                   label={customerApplication?.ticketStatus ? capitalizeEachWord(customerApplication.ticketStatus) : 'N/A'}
                   size="small"
                   sx={{
                     bgcolor: "rgba(12, 102, 228, 0.1)",
                     color: "#0c66e4",
-                    fontWeight: "bold",
+                    fontWeight: 700,
+                    fontSize: "0.66rem",
+                    borderRadius: "6px",
                     width: 'fit-content',
+                    maxWidth: '100%',
                     height: 'auto',
                     whiteSpace: 'normal',
                     "& .MuiChip-label": {
                       whiteSpace: 'normal',
                       wordBreak: 'break-word',
-                      py: 0.5,
+                      px: 0.75,
+                      py: 0.35,
+                      lineHeight: 1.2,
                     }
                   }}
                 />
 
                 {customerApplication?.ticketStatus === 'approved' && ((customerApplication as any)?.approvedAt || customerApplication?.approved_At) && (
-                  <Typography variant="caption" sx={{ color: "text.secondary", mt: 0.5, fontWeight: 'medium' }}>
+                  <Typography variant="caption" sx={{ color: "text.secondary", fontSize: "0.64rem", lineHeight: 1.2, fontWeight: 'medium' }}>
                     {new Date(((customerApplication as any).approvedAt || customerApplication.approved_At)!).toLocaleDateString('en-IN', {
                       day: '2-digit',
                       month: 'short',
@@ -2232,7 +2295,7 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
                 )}
 
                 {customerApplication?.ticketStatus === 'disbursed' && ((customerApplication as any)?.disbursedAt || customerApplication?.disbursed_At) && (
-                  <Typography variant="caption" sx={{ color: "text.secondary", mt: 0.5, fontWeight: 'medium' }}>
+                  <Typography variant="caption" sx={{ color: "text.secondary", fontSize: "0.64rem", lineHeight: 1.2, fontWeight: 'medium' }}>
                     {new Date(((customerApplication as any).disbursedAt || customerApplication.disbursed_At)!).toLocaleDateString('en-IN', {
                       day: '2-digit',
                       month: 'short',
@@ -2246,20 +2309,22 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
           )}
 
           {/* Loan Category */}
-          <TableCell>
-            <Typography variant="body2">
+          <TableCell sx={{ width: 68 }}>
+            <Typography variant="body2" sx={{ fontSize: "0.72rem", lineHeight: 1.25 }}>
               {capitalizeEachWord(customerApplication.loanType)}
             </Typography>
           </TableCell>
 
           {/* Lead Type */}
-          <TableCell>
+          <TableCell sx={{ width: 58 }}>
             <Typography
               variant="body2"
               sx={{
+                fontSize: "0.72rem",
+                lineHeight: 1.25,
                 wordWrap: 'break-word',
                 whiteSpace: 'normal',
-                maxWidth: '10vw',
+                maxWidth: '58px',
               }}
             >
               {capitalizeEachWord(customerApplication.leadType || "Null")}
@@ -2267,15 +2332,15 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
           </TableCell>
 
           {/* Tenure */}
-          <TableCell>
-            <Typography variant="body2">
+          <TableCell sx={{ width: 60 }}>
+            <Typography variant="body2" sx={{ fontSize: "0.72rem", whiteSpace: "nowrap" }}>
               {formatTenure(customerApplication.applicationTenure)}
             </Typography>
           </TableCell>
 
           {/* Location */}
-          <TableCell>
-            <Typography variant="body2">
+          <TableCell sx={{ width: 90, maxWidth: 98 }}>
+            <Typography variant="body2" sx={{ fontSize: "0.7rem", lineHeight: 1.25 }}>
               {customerApplication.customerLocation
                 ? capitalizeEachWord(customerApplication.customerLocation)
                 : "N/A"}
@@ -2288,8 +2353,8 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
 
 
           {/* Created At */}
-          <TableCell>
-            <Typography variant="body2">
+          <TableCell sx={{ width: 76 }}>
+            <Typography variant="body2" sx={{ fontSize: "0.7rem", whiteSpace: "nowrap" }}>
               {customerApplication?.createdAt || customerApplication?.applicationDate
                 ? new Date(customerApplication.createdAt || customerApplication.applicationDate).toLocaleDateString('en-IN', {
                   day: '2-digit',
@@ -2302,13 +2367,25 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
 
 
           {/* Actions */}
-          <TableCell>
+          <TableCell
+            className="sticky-action-cell"
+            align="center"
+            sx={{
+              minWidth: isApplication ? 72 : 78,
+              position: "sticky",
+              right: 0,
+              zIndex: 1,
+              bgcolor: "#ffffff",
+              boxShadow: "-2px 0 6px rgba(15, 23, 42, 0.06)",
+            }}
+          >
             <Box
               sx={{
                 display: "flex",
-                gap: 1,
+                gap: 0.5,
                 alignItems: "center",
-                justifyContent: "flex-end",
+                justifyContent: "center",
+                flexWrap: "nowrap",
               }}
             >
               {/* Delete Button */}
@@ -2317,15 +2394,18 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
                   <Tooltip title="Delete">
                     <Button
                       onClick={openConfirmDialog}
-                      startIcon={userRole === "admin" ? undefined : <DeleteOutline sx={{ fontSize: 18 }} />}
+                      startIcon={userRole === "admin" ? undefined : <DeleteOutline sx={{ fontSize: 14 }} />}
                       size="small"
                       sx={{
                         textTransform: 'none',
-                        borderRadius: 2,
-                        px: 1.5,
-                        py: 0.5,
-                        fontSize: '0.75rem',
+                        borderRadius: '7px',
+                        height: '26px',
+                        minWidth: 'auto',
+                        px: 1,
+                        py: 0,
+                        fontSize: '0.7rem',
                         fontWeight: 'bold',
+                        whiteSpace: 'nowrap',
                         color: "#f44336",
                         bgcolor: "rgba(244, 67, 54, 0.08)",
                         "&:hover": {
@@ -2345,14 +2425,17 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
                   <Button
                     size="small"
                     onClick={toggleHistory}
-                    startIcon={userRole === "admin" ? undefined : <History fontSize="small" />}
+                    startIcon={userRole === "admin" ? undefined : <History sx={{ fontSize: 14 }} />}
                     sx={{
                       textTransform: 'none',
-                      borderRadius: 2,
-                      px: 1.5,
-                      py: 0.5,
-                      fontSize: '0.75rem',
+                      borderRadius: '7px',
+                      height: '26px',
+                      minWidth: 'auto',
+                      px: 1,
+                      py: 0,
+                      fontSize: '0.7rem',
                       fontWeight: 600,
+                      whiteSpace: 'nowrap',
                       color: "#667eea",
                       bgcolor: "rgba(102, 126, 234, 0.08)",
                       "&:hover": {
@@ -2373,14 +2456,17 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
                   <Button
                     size="small"
                     onClick={toggleComment}
-                    startIcon={userRole === "admin" ? undefined : <CommentOutlined fontSize="small" />}
+                    startIcon={userRole === "admin" ? undefined : <CommentOutlined sx={{ fontSize: 14 }} />}
                     sx={{
                       textTransform: 'none',
-                      borderRadius: 2,
-                      px: 1.5,
-                      py: 0.5,
-                      fontSize: '0.75rem',
+                      borderRadius: '7px',
+                      height: '26px',
+                      minWidth: 'auto',
+                      px: 1,
+                      py: 0,
+                      fontSize: '0.7rem',
                       fontWeight: 'bold',
+                      whiteSpace: 'nowrap',
                       color: "#667eea",
                       bgcolor: "rgba(102, 126, 234, 0.08)",
                       "&:hover": {
@@ -2425,10 +2511,13 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
                     sx={{
                       display: "inline-flex",
                       alignItems: "center",
-                      gap: 0.5,
-                      px: 1.5,
-                      py: 0.6,
-                      borderRadius: "20px",
+                      justifyContent: "center",
+                      gap: 0.4,
+                      height: isApplication ? "28px" : "auto",
+                      px: isApplication ? 1 : 1.5,
+                      py: isApplication ? 0 : 0.6,
+                      borderRadius: isApplication ? "8px" : "20px",
+                      whiteSpace: "nowrap",
                       border: `1.5px solid ${isPickingUp || customerApplication.is_picked === 1 ? "#bdbdbd" : "#3f50b5"}`,
                       backgroundColor: isPickingUp || customerApplication.is_picked === 1 ? "rgba(0,0,0,0.04)" : "rgba(63, 80, 181, 0.06)",
                       cursor: isPickingUp || customerApplication.is_picked === 1 ? "not-allowed" : "pointer",
@@ -2457,6 +2546,7 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
                       checked={customerApplication.is_picked === 1}
                       sx={{
                         p: 0,
+                        transform: isApplication ? "scale(0.85)" : undefined,
                         color: isPickingUp || customerApplication.is_picked === 1 ? "#bdbdbd" : "#3f50b5",
                         "&.Mui-checked": {
                           color: "#bdbdbd",
@@ -2467,9 +2557,10 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
                       variant="caption"
                       sx={{
                         fontWeight: 700,
-                        fontSize: "0.78rem",
+                        fontSize: isApplication ? "0.72rem" : "0.78rem",
+                        lineHeight: 1,
                         color: isPickingUp || customerApplication.is_picked === 1 ? "#9e9e9e" : "#3f50b5",
-                        letterSpacing: "0.03em",
+                        letterSpacing: "0.02em",
                       }}
                     >
                       {isPickingUp ? "Picking..." : customerApplication.is_picked === 1 ? "Picked" : "Pick"}
@@ -2491,14 +2582,17 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({
                       onClick={(e: React.MouseEvent) => {
                         e.stopPropagation();
                       }}
-                      startIcon={userRole === "admin" ? undefined : <OpenInNew fontSize="small" />}
+                      startIcon={userRole === "admin" ? undefined : <OpenInNew sx={{ fontSize: 14 }} />}
                       sx={{
                         textTransform: 'none',
-                        borderRadius: 2,
-                        px: 1.5,
-                        py: 0.5,
-                        fontSize: '0.75rem',
+                        borderRadius: '7px',
+                        height: '26px',
+                        minWidth: 'auto',
+                        px: 1,
+                        py: 0,
+                        fontSize: '0.7rem',
                         fontWeight: 600,
+                        whiteSpace: 'nowrap',
                         color: "#1976D2",
                         bgcolor: "rgba(25, 118, 210, 0.08)",
                         "&:hover": {

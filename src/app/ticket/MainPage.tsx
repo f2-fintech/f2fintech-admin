@@ -66,7 +66,7 @@ const Ticket = () => {
 
   const isMobile = useMediaQuery("(max-width:600px)");
   const isTab = useMediaQuery("(min-width:601px) and (max-width:1200px)");
-  const ITEMS_PER_PAGE = 12;
+  const ITEMS_PER_PAGE = 20;
   const dispatch: AppDispatch = useDispatch();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -613,6 +613,17 @@ const Ticket = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [handleScroll]);
 
+  // Auto-load next page when compact rows fit inside viewport (no scrollbar to trigger scroll event)
+  useEffect(() => {
+    if (swrLoading || !hasMoreData || !ticket?.results?.length) return;
+    const rafId = window.requestAnimationFrame(() => {
+      if (document.documentElement.scrollHeight <= window.innerHeight + 100) {
+        setCurrentPage((prevPage) => prevPage + 1);
+      }
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [swrLoading, hasMoreData, ticket?.results?.length, currentPage]);
+
   // persist the filters in URL
   const handleFilterChange = useCallback(
     (filterParams: any = {}) => {
@@ -860,11 +871,13 @@ const Ticket = () => {
                   )
                 }
                 sx={{
-                  height: "48px",
-                  borderRadius: "16px",
+                  height: "40px",
+                  borderRadius: "10px",
                   textTransform: "none",
                   fontWeight: 600,
-                  px: 2.5,
+                  fontSize: "0.82rem",
+                  whiteSpace: "nowrap",
+                  px: 2.25,
                   color: "#3f50b5",
                   borderColor: "#c7d2fe",
                   backgroundColor: "#fff",
@@ -889,10 +902,10 @@ const Ticket = () => {
               alignItems: "center",
               backgroundColor: "#fff",
               border: "1px solid #c7d2fe",
-              borderRadius: "16px",
+              borderRadius: "10px",
               boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
-              p: 0.5,
-              height: "48px",
+              p: 0.375,
+              height: "40px",
               boxSizing: "border-box",
             }}
           >
@@ -914,8 +927,8 @@ const Ticket = () => {
                       : "action.disabled",
                   backgroundColor:
                     toggleListView === "grid" ? "action.selected" : "transparent",
-                  borderRadius: "8px",
-                  p: 1,
+                  borderRadius: "7px",
+                  p: 0.75,
                   transition: "all 0.2s ease",
                   "&:hover": {
                     backgroundColor:
@@ -947,8 +960,8 @@ const Ticket = () => {
                       : "action.disabled",
                   backgroundColor:
                     toggleListView === "list" ? "action.selected" : "transparent",
-                  borderRadius: "8px",
-                  p: 1,
+                  borderRadius: "7px",
+                  p: 0.75,
                   transition: "all 0.2s ease",
                   "&:hover": {
                     backgroundColor:
@@ -982,8 +995,8 @@ const Ticket = () => {
                     toggleListView === "table"
                       ? "action.selected"
                       : "transparent",
-                  borderRadius: "8px",
-                  p: 1,
+                  borderRadius: "7px",
+                  p: 0.75,
                   transition: "all 0.2s ease",
                   "&:hover": {
                     backgroundColor:
@@ -1020,7 +1033,7 @@ const Ticket = () => {
             alignItems: "center",
             display: "flex",
             flexDirection: isMobile ? "column" : isTab ? "" : "",
-            width: "97%",
+            width: "100%",
             marginLeft: "0 !important",
             marginTop: "0 !important",
           }}
@@ -1048,126 +1061,113 @@ const Ticket = () => {
                 <Box
                   sx={{
                     width: "100%",
-                    borderRadius: 1,
-                    boxShadow: 2,
+                    borderRadius: "10px",
+                    border: "1px solid #e2e8f0",
+                    overflow: "hidden",
+                    bgcolor: "#fff",
                   }}
                 >
                   <TableContainer
                     component={Paper}
+                    elevation={0}
                     sx={{
-                      borderRadius: 1,
+                      borderRadius: "10px",
                       overflowX: "auto",
                       width: "100%",
-                      maxWidth: "100vw",
-                      '&::-webkit-scrollbar': {
-                        display: 'none',
-                      },
-                      msOverflowStyle: 'none',
-                      scrollbarWidth: 'none',
+                      maxWidth: "100%",
+                      bgcolor: "#fff",
                     }}
                   >
                     <Table
+                      size="small"
                       sx={{
+                        width: "100%",
+                        minWidth: 1120,
                         tableLayout: "auto",
                         "& .MuiTableCell-root": {
-                          padding: { xs: "4px", sm: "6px", md: "8px" },
+                          padding: "8px 5px",
+                          fontSize: "0.73rem",
+                          lineHeight: 1.3,
+                          borderBottom: "1px solid #f1f5f9",
                         },
                         "& .MuiTableCell-head": {
-                          padding: "10px 12px",
+                          padding: "12px 7px",
+                          fontSize: "0.82rem",
+                          fontWeight: 600,
+                          letterSpacing: "0.01em",
+                          textTransform: "none",
+                          color: "white",
+                          whiteSpace: "nowrap",
                           position: "relative",
+                          borderBottom: "none",
                         },
                         "& .MuiTableCell-head:not(:last-child)::after": {
                           content: '""',
                           position: "absolute",
                           right: 0,
-                          top: "25%",
-                          bottom: "25%",
-                          width: "2px",
-                          backgroundColor: "rgba(255, 255, 255, 0.5)",
-                          boxShadow: "1px 0 4px rgba(0,0,0,0.3)",
-                          borderRadius: "2px",
-                        }
+                          top: "26%",
+                          bottom: "26%",
+                          width: "1px",
+                          backgroundColor: "rgba(255, 255, 255, 0.32)",
+                        },
                       }}
                     >
                       <TableHead>
                         <TableRow sx={{ background: "#3f50b5" }}>
-                          <TableCell
-                            sx={{
-                              fontWeight: 600,
-                              color: "white",
-                              fontSize: {
-                                xs: "0.75rem",
-                                sm: "0.875rem",
-                                md: "1rem",
-                              },
-                              wordWrap: "break-word",
-                              minWidth: { xs: "60px", sm: "30px", md: "10px" },
-                            }}
-                          >
+                          <TableCell align="center" sx={{ width: 46 }}>
                             T.ID
                           </TableCell>
-                          <TableCell
-                            align="center"
-                            sx={{
-                              fontWeight: 600,
-                              color: "white",
-                              fontSize: { xs: "0.75rem", sm: "0.875rem", md: "0.95rem" },
-                              whiteSpace: "nowrap",
-                              minWidth: "110px",
-                              px: 1,
-                            }}
-                          >
+                          <TableCell align="center" sx={{ width: 102 }}>
                             Channel
                           </TableCell>
-                          <TableCell
-                            align="center"
-                            sx={{
-                              fontWeight: 600,
-                              color: "white",
-                              fontSize: { xs: "0.75rem", sm: "0.875rem", md: "0.95rem" },
-                              whiteSpace: "nowrap",
-                              width: "70px",
-                              px: 1,
-                            }}
-                          >
+                          <TableCell align="center" sx={{ width: 72 }}>
                             Source
                           </TableCell>
-                          <TableCell
-                            sx={{
-                              fontWeight: 600,
-                              color: "white",
-                              fontSize: "1rem",
-                              wordWrap: "break-word",
-                            }}
-                          >
+                          <TableCell sx={{ minWidth: 100, maxWidth: 120 }}>
                             Name
                           </TableCell>
                           {userRole !== "sales" && (
-                            <TableCell
-                              align="center"
-                              sx={{
-                                fontWeight: 600,
-                                color: "white",
-                                fontSize: "1rem",
-                                wordWrap: "break-word",
-                                whiteSpace: "normal"
-                              }}
-                            >
+                            <TableCell sx={{ minWidth: 115, maxWidth: 135 }}>
                               Email
                             </TableCell>
                           )}
-                          {/* {userRole == "sales" && (
-                            <TableCell sx={{ fontWeight: 600, color: "white", fontSize: "1rem", wordWrap: 'break-word' }}>Contact</TableCell>
-                          )} */}
-                          <TableCell sx={{ fontWeight: 600, color: "white", fontSize: "1rem", wordWrap: 'break-word' }}>Amount</TableCell>
-                          <TableCell sx={{ fontWeight: 600, color: "white", fontSize: "1rem", wordWrap: 'break-word' }}>Provider</TableCell>
-                          <TableCell sx={{ fontWeight: 600, color: "white", fontSize: "1rem", wordWrap: 'break-word', minWidth: "130px", maxWidth: "160px" }}>Status</TableCell>
-                          <TableCell sx={{ fontWeight: 600, color: "white", fontSize: "1rem", wordWrap: 'break-word' }}>Loan Type</TableCell>
-                          <TableCell sx={{ fontWeight: 600, color: "white", fontSize: "1rem", wordWrap: 'break-word' }}>Lead Type</TableCell>
-                          <TableCell sx={{ fontWeight: 600, color: "white", fontSize: "1rem", wordWrap: 'break-word' }}>Tenure</TableCell>
-                          <TableCell sx={{ fontWeight: 600, color: "white", fontSize: "1rem", wordWrap: 'break-word' }}>Location</TableCell>
-                          <TableCell sx={{ fontWeight: 600, color: "white", fontSize: "1rem", wordWrap: 'break-word' }}>Created At</TableCell>
-                          <TableCell align="center" sx={{ fontWeight: 600, color: "white", fontSize: "1rem", wordWrap: 'break-word' }}>Actions</TableCell>
+                          <TableCell align="right" sx={{ width: 88 }}>
+                            Amount
+                          </TableCell>
+                          <TableCell sx={{ width: 90 }}>
+                            Provider
+                          </TableCell>
+                          <TableCell sx={{ width: 108 }}>
+                            Status
+                          </TableCell>
+                          <TableCell sx={{ width: 68 }}>
+                            Loan Type
+                          </TableCell>
+                          <TableCell sx={{ width: 58 }}>
+                            Lead Type
+                          </TableCell>
+                          <TableCell sx={{ width: 60 }}>
+                            Tenure
+                          </TableCell>
+                          <TableCell sx={{ width: 90 }}>
+                            Location
+                          </TableCell>
+                          <TableCell sx={{ width: 76 }}>
+                            Created At
+                          </TableCell>
+                          <TableCell
+                            align="center"
+                            sx={{
+                              minWidth: 78,
+                              position: "sticky",
+                              right: 0,
+                              zIndex: 2,
+                              bgcolor: "#3f50b5",
+                              boxShadow: "-2px 0 6px rgba(15, 23, 42, 0.12)",
+                            }}
+                          >
+                            Actions
+                          </TableCell>
                         </TableRow>
                       </TableHead>
                       <TableBody>

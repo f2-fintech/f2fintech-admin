@@ -91,9 +91,9 @@ const Login = (): JSX.Element => {
         // Redirect based on role
         if (role === "super admin") {
           router.push("/super-admin-dashboard");
-        } else if (role === "admin" || role === "sub admin" || role === "sales") {
+        } else if (role === "admin" || role === "sub admin" || role === "sales" || role === "operations") {
           router.push("/dashboard");
-        } else if (role === "operations" || role === "credit") {
+        } else if (role === "credit") {
           router.push("/home");
         }
       }
