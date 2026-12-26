@@ -168,7 +168,12 @@ export interface TicketDetail {
   customerName: string;
   customerEmail: string;
   customerContact: string;
-  customerDocuments: string[];
+  customerDocuments: Array<{
+    id?: number;
+    type: string;
+    document_name?: string | null;
+    document_url: string;
+  }>;
   customerDesignation: string;
   customerLocation: string;
   customerState: string;
@@ -1412,7 +1417,9 @@ const MainPage = () => {
                         ticketDetailData?.customer_id ||
                         ticketDetailData?.customerId
                       }
+                      applicationId={ticketDetailData?.applicationId}
                       ticketId={ticketId}
+                      onDocumentUploaded={fetchTicketDetails}
                       onRequireExpectedDate={requireExpectedDate}
                       onCreateHistory={createTicketHistory}
                     />
