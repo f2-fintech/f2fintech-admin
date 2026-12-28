@@ -4,6 +4,13 @@ import { jwtDecode } from "jwt-decode";
 import { User } from "@/types/user";
 import { setToast } from "@/redux/features/toastSlice";
 
+// Match the OMS session used by the API client when rendering ticket actions.
+export function getOmsAccessToken(cookies: Record<string, string | undefined>) {
+  return cookies.oms_cookie ||
+    (typeof window !== "undefined" ? localStorage.getItem("oms_cookie") : null) ||
+    cookies.token || null;
+}
+
 export const Utility = () => {
   /**
    * Fetches data from a given API endpoint.
@@ -255,7 +262,7 @@ export const Utility = () => {
    * Get cookies from document.cookie and return them as an object.
    * @returns {Object} An object representing the cookies.
    */
-  const getCookies = (): object => {
+  const getCookies = (): Record<string, string> => {
     if (typeof document === "undefined") {
       return {};
     }
@@ -288,7 +295,7 @@ export const Utility = () => {
    * Decode the JWT token stored in cookies.
    * @returns {any | null} - Decoded token payload, or null if token not found or invalid.
    */
-  const decodedToken = (token = null): any | null => {
+  const decodedToken = (token: string | null = null): any | null => {
     // Prioritize server-side provided token
     if (typeof document === "undefined") {
       if (token) {

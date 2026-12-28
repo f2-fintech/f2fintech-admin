@@ -20,7 +20,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import InsertDriveFileIcon from "@mui/icons-material/InsertDriveFile";
 import { axiosInstance } from "@/apis/config/axiosConfig";
-import { Utility } from "@/utils";
+import { getOmsAccessToken, Utility } from "@/utils";
 import type { AppDispatch, RootState } from "@/redux/store";
 import Toast from "../../components/common/Toast";
 
@@ -81,8 +81,9 @@ const TicketDocuments = ({
 
   const dispatch: AppDispatch = useDispatch();
   const { toast } = useSelector((state: RootState) => state.toast);
-  const { capitalizeFirstLetter, decodedToken, toastAndNavigate } = Utility();
-  const userRole = String(decodedToken()?.role || "").trim().toLowerCase();
+  const { capitalizeFirstLetter, decodedToken, getCookies, toastAndNavigate } = Utility();
+  const actor = decodedToken(getOmsAccessToken(getCookies()));
+  const userRole = String(actor?.role || "").trim().toLowerCase();
   const canDeleteDocument = ["admin", "super admin", "operations"].includes(userRole);
 
   const toggleAttachment = (docKey: string) => {
@@ -215,7 +216,7 @@ const TicketDocuments = ({
         try {
           await onCreateHistory({
             ticket_id: ticketId,
-            action: `${decodedToken()?.username} uploaded document "${cleanName}" (${selectedFile.name})`,
+            action: `${actor?.username} uploaded document "${cleanName}" (${selectedFile.name})`,
           });
         } catch (histErr) {
           console.error("Error creating ticket history for document upload:", histErr);
@@ -296,7 +297,7 @@ const TicketDocuments = ({
         replacementUrl = await uploadFileToS3(editFile);
       }
 
-      await axiosInstance.patch(
+      const editResult = await axiosInstance.patch(
         `${process.env.NEXT_PUBLIC_WEB_URL}/update-document/${editingDoc.id}`,
         {
           document_name: cleanName,
@@ -304,6 +305,11 @@ const TicketDocuments = ({
           ...(replacementUrl ? { document_url: replacementUrl } : {}),
         }
       );
+
+      // The shared client accepts HTTP 404 for lookup requests.
+      if (editResult.status >= 400 || editResult.data?.statusCode >= 400) {
+        throw new Error("Document update failed");
+      }
 
       if (onCreateHistory && ticketId) {
         try {
@@ -316,7 +322,7 @@ const TicketDocuments = ({
           }
           await onCreateHistory({
             ticket_id: ticketId,
-            action: `${decodedToken()?.username} updated document (${details.join(" & ")})`,
+            action: `${actor?.username} updated document (${details.join(" & ")})`,
           });
         } catch (histErr) {
           console.error("Error creating ticket history for document update:", histErr);
@@ -597,6 +603,7 @@ const TicketDocuments = ({
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
+                    flexWrap: "wrap",
                     padding: "0.9rem 1rem",
                     background: "var(--mui-palette-neutral-100)",
                     border: "1px solid var(--mui-palette-neutral-200)",
@@ -613,57 +620,41 @@ const TicketDocuments = ({
                 >
                   <Typography
                     variant="body1"
-                    sx={{ color: "#172B4D", fontWeight: 500, flexGrow: 1, fontSize: "0.9rem" }}
+                    sx={{ color: "#172B4D", fontWeight: 500, flex: "1 1 10rem", minWidth: 0, overflowWrap: "anywhere", fontSize: "0.9rem" }}
                   >
                     {displayName}
                   </Typography>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, flexShrink: 0 }}>
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, flexWrap: "wrap" }}>
                     {!!doc?.id && (
                       <Tooltip title="Rename or replace this document">
-                        <IconButton
+                        <Button
                           aria-label="Edit document"
                           onClick={() => handleOpenEditDialog(doc)}
                           size="small"
-                          sx={{
-                            color: "#475569",
-                            border: "1px solid #cbd5e1",
-                            borderRadius: "6px",
-                            width: 30,
-                            height: 30,
-                            "&:hover": {
-                              bgcolor: "#f1f5f9",
-                              borderColor: "#94a3b8",
-                              color: "#0f172a",
-                            },
-                          }}
+                          variant="outlined"
+                          startIcon={<EditOutlinedIcon />}
+                          sx={{ textTransform: "none", borderRadius: "6px" }}
                         >
-                          <EditOutlinedIcon sx={{ fontSize: "16px" }} />
-                        </IconButton>
+                          Edit
+                        </Button>
                       </Tooltip>
                     )}
                     {canDeleteDocument && !!doc?.id && (
                       <Tooltip title="Delete this document">
-                        <IconButton
+                        <Button
                           aria-label="Delete document"
                           onClick={() => {
                             if (onRequireExpectedDate && !onRequireExpectedDate()) return;
                             setDeletingDoc(doc);
                           }}
                           size="small"
-                          sx={{
-                            color: "#dc2626",
-                            border: "1px solid rgba(220, 38, 38, 0.35)",
-                            borderRadius: "6px",
-                            width: 30,
-                            height: 30,
-                            "&:hover": {
-                              bgcolor: "rgba(220, 38, 38, 0.08)",
-                              borderColor: "#dc2626",
-                            },
-                          }}
+                          variant="outlined"
+                          color="error"
+                          startIcon={<DeleteIcon />}
+                          sx={{ textTransform: "none", borderRadius: "6px" }}
                         >
-                          <DeleteIcon sx={{ fontSize: "16px" }} />
-                        </IconButton>
+                          Delete
+                        </Button>
                       </Tooltip>
                     )}
                     <Tooltip title={isPDF(doc.document_url) ? "Open PDF in new tab" : "View Document Image"}>
@@ -1012,7 +1003,7 @@ const TicketDocuments = ({
             disabled={isDeletingDoc}
             startIcon={isDeletingDoc ? <CircularProgress size={14} color="inherit" /> : undefined}
             onClick={async () => {
-              if (!deletingDoc?.id) return;
+              if (!canDeleteDocument || !deletingDoc?.id) return;
               const docName = getDocumentDisplayName(deletingDoc);
               setIsDeletingDoc(true);
               try {
@@ -1024,7 +1015,7 @@ const TicketDocuments = ({
                   try {
                     await onCreateHistory({
                       ticket_id: ticketId,
-                      action: `${decodedToken()?.username} deleted document "${docName}"`,
+                      action: `${actor?.username} deleted document "${docName}"`,
                     });
                   } catch (histErr) {
                     console.error("Error creating ticket history for document delete:", histErr);
