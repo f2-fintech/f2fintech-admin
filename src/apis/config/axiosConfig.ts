@@ -1,4 +1,4 @@
-import { Utility } from "@/utils";
+import { getOmsAccessToken, Utility } from "@/utils";
 import axios, { AxiosInstance, AxiosError, AxiosResponse } from "axios";
 
 /**
@@ -46,10 +46,7 @@ axiosInstance.interceptors.request.use(
       [key: string]: any;
     };
 
-    const token =
-      cookieStore.oms_cookie ||
-      (typeof window !== "undefined" ? localStorage.getItem("oms_cookie") : null) ||
-      cookieStore.token;
+    const token = getOmsAccessToken(cookieStore);
     const companyId = cookieStore.companyId;
     const userRole = cookieStore.userRole;
 
