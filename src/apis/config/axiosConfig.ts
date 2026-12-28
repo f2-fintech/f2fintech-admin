@@ -39,13 +39,17 @@ axiosInstance.interceptors.request.use(
   (config) => {
     const { getCookies } = Utility();
     const cookieStore = getCookies() as {
+      oms_cookie?: string;
       token?: string;
       companyId?: string;
       userRole?: string;
       [key: string]: any;
     };
 
-    const token = cookieStore.token;
+    const token =
+      cookieStore.oms_cookie ||
+      (typeof window !== "undefined" ? localStorage.getItem("oms_cookie") : null) ||
+      cookieStore.token;
     const companyId = cookieStore.companyId;
     const userRole = cookieStore.userRole;
 
