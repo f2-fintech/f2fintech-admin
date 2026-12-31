@@ -85,7 +85,7 @@ const History: React.FC<HistoryProps> = ( { ticketId, activeSection } ) => {
                     whiteSpace: "nowrap",
                   }}
                 >
-                  {format( dateObj, "dd MMM yyyy HH:mm" )} (
+                  {format( dateObj, "dd MMM yyyy hh:mm a" )} (
                   {formatDistanceToNow( dateObj )} ago)
                 </Typography>
               </Box>

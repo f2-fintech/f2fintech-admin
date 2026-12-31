@@ -179,6 +179,7 @@ export interface TicketDetail {
   customerState: string;
   loanStatus: string;
   loanCategory: string;
+  loanType?: string;
   userRole: string;
   approved_at?: string | Date;
   approved_amount?: number | string;
@@ -600,11 +601,14 @@ const MainPage = () => {
             setCaseType("");
           }
 
-          // Set expected decision date
+          // Set expected decision date (timezone-safe IST YYYY-MM-DD)
           if (data.due_date) {
-            setExpectedDecisionDate(
-              new Date(data.due_date).toISOString().split("T")[0]
-            );
+            const rawDue = data.due_date;
+            const formattedDue =
+              typeof rawDue === "string" && /^\d{4}-\d{2}-\d{2}$/.test(rawDue.trim())
+                ? rawDue.trim()
+                : new Date(rawDue).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+            setExpectedDecisionDate(formattedDue);
             setIsExpectedDateSaved(true);
           } else {
             setExpectedDecisionDate("");
@@ -700,7 +704,7 @@ const MainPage = () => {
       const loggedInUser = decodedToken()?.username;
       await createTicketHistory({
         ticket_id: ticketId,
-        action: `${loggedInUser} set the expected decision date to ${new Date(expectedDecisionDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}`,
+        action: `${loggedInUser} set the expected decision date to ${new Date(expectedDecisionDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })}`,
       });
       setIsExpectedDateSaved(true);
       toastAndNavigate(dispatch, true, "info", "Expected decision date saved successfully");
@@ -714,9 +718,12 @@ const MainPage = () => {
   /** Cancels editing expected decision date and restores the previous saved state. */
   const handleCancelExpectedDecisionDate = () => {
     if (ticketDetailData?.due_date) {
-      setExpectedDecisionDate(
-        new Date(ticketDetailData.due_date).toISOString().split("T")[0]
-      );
+      const rawDue = ticketDetailData.due_date;
+      const formattedDue =
+        typeof rawDue === "string" && /^\d{4}-\d{2}-\d{2}$/.test(rawDue.trim())
+          ? rawDue.trim()
+          : new Date(rawDue).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+      setExpectedDecisionDate(formattedDue);
       setIsExpectedDateSaved(true);
     } else {
       setExpectedDecisionDate("");
@@ -735,11 +742,16 @@ const MainPage = () => {
     return true;
   };
 
-  // Compute overdue flag for the expected decision date
+  // Compute overdue flag for the expected decision date (date-only IST comparison)
   const isExpectedDateOverdue = React.useMemo(() => {
     if (!expectedDecisionDate || !isExpectedDateSaved) return false;
     if (ticketDetailData?.approved_at) return false;
-    return new Date() > new Date(expectedDecisionDate);
+    const dueIST =
+      /^\d{4}-\d{2}-\d{2}$/.test(expectedDecisionDate.trim())
+        ? expectedDecisionDate.trim()
+        : new Date(expectedDecisionDate).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+    const todayIST = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+    return todayIST > dueIST;
   }, [expectedDecisionDate, isExpectedDateSaved, ticketDetailData?.approved_at]);
 
   /** Called by the File Status Dropdown onChange. Only sets pending state — no API calls yet. */

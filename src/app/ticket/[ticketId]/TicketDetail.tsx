@@ -20,7 +20,14 @@ import {
   IconButton,
   CircularProgress,
 } from "@mui/material";
-import { ArrowBackRounded, EditRounded, CloseRounded } from "@mui/icons-material";
+import {
+  ArrowBackRounded,
+  EditRounded,
+  CloseRounded,
+  PersonOutlineRounded,
+  AccountBalanceOutlined,
+  InfoOutlined,
+} from "@mui/icons-material";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Utility } from "@/utils";
@@ -190,7 +197,13 @@ const TicketDetail = ({ ticketDetailData, isTab }) => {
 
   const isOverdue = React.useMemo(() => {
     if (!ticketDetailData?.due_date || ticketDetailData?.approved_at) return false;
-    return dayjs().isAfter(dayjs(ticketDetailData.due_date), 'day');
+    const rawDue = ticketDetailData.due_date;
+    const dueIST =
+      typeof rawDue === "string" && /^\d{4}-\d{2}-\d{2}$/.test(rawDue.trim())
+        ? rawDue.trim()
+        : new Date(rawDue).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+    const todayIST = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+    return todayIST > dueIST;
   }, [ticketDetailData?.due_date, ticketDetailData?.approved_at]);
 
 
@@ -275,17 +288,56 @@ const TicketDetail = ({ ticketDetailData, isTab }) => {
       setIsSaving(false);
     }
   };
+  const SectionHeader = ({
+    icon: Icon,
+    title,
+  }: {
+    icon: React.ElementType;
+    title: string;
+  }) => (
+    <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
+      <Box
+        sx={{
+          width: 28,
+          height: 28,
+          borderRadius: "8px",
+          bgcolor: "#eef2ff",
+          color: "#3949ab",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flexShrink: 0,
+        }}
+      >
+        <Icon sx={{ fontSize: 16 }} />
+      </Box>
+      <Typography
+        variant="subtitle2"
+        sx={{
+          fontWeight: 700,
+          fontSize: "0.82rem",
+          color: "#091e42",
+          letterSpacing: "0.03em",
+          textTransform: "uppercase",
+        }}
+      >
+        {title}
+      </Typography>
+    </Box>
+  );
+
   const DetailItem = ({ label, value, isOverdue = false }: { label: string; value: React.ReactNode; isOverdue?: boolean }) => (
-    <Box sx={{ mb: 2.5 }}>
+    <Box sx={{ mb: 0 }}>
       <Typography
         variant="caption"
         sx={{
           color: isOverdue ? "error.main" : "text.secondary",
           textTransform: "uppercase",
           fontWeight: 700,
+          fontSize: "0.68rem",
           letterSpacing: "0.05em",
           display: "block",
-          mb: 0.5,
+          mb: 0.4,
         }}
       >
         {label}
@@ -295,8 +347,8 @@ const TicketDetail = ({ ticketDetailData, isTab }) => {
         sx={{
           color: isOverdue ? "error.main" : "text.primary",
           fontWeight: isOverdue ? 700 : 600,
-          fontSize: "0.95rem",
-          wordWrap: "break-word"
+          fontSize: "0.92rem",
+          wordWrap: "break-word",
         }}
       >
         {value || "-"}
@@ -407,90 +459,165 @@ const TicketDetail = ({ ticketDetailData, isTab }) => {
         <Box
           sx={{
             flex: 1,
-            p: { xs: 2.5, sm: 3, md: 4 },
+            p: { xs: 2, sm: 3, md: 3.5 },
             borderRadius: 4,
             backgroundColor: "#fff",
             border: "1px solid rgba(0,0,0,0.05)",
             boxShadow: "0px 4px 20px rgba(0,0,0,0.03)",
+            display: "flex",
+            flexDirection: "column",
+            gap: 2.5,
           }}
         >
-          <Grid container spacing={3}>
-            {/* Ticket Details */}
-            <Grid item xs={12} sm={6}>
-              <DetailItem label="Name" value={capitalizeEachWord(editedTicketData?.customerName)} />
-              <DetailItem label="Email" value={editedTicketData?.customerEmail} />
-              <DetailItem label="Location" value={capitalizeEachWord(editedTicketData?.customerLocation)} />
-              <DetailItem label="Tenure" value={formatTenure(editedTicketData?.applicationTenure)} />
-              <DetailItem label="Loan Provider" value={capitalizeEachWord(editedTicketData?.provider) || "No provider available"} />
+          {/* Customer Details Section */}
+          <Box
+            sx={{
+              p: { xs: 2, sm: 2.5 },
+              borderRadius: "12px",
+              bgcolor: "#f8fafc",
+              border: "1px solid #e2e8f0",
+            }}
+          >
+            <SectionHeader icon={PersonOutlineRounded} title="Customer Details" />
+            <Grid container spacing={2.5}>
+              <Grid item xs={12} sm={6}>
+                <DetailItem label="Name" value={capitalizeEachWord(editedTicketData?.customerName)} />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <DetailItem label="Contact" value={`+91 ${editedTicketData?.customerContact || ""}`} />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <DetailItem label="Email" value={editedTicketData?.customerEmail} />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <DetailItem label="Location" value={capitalizeEachWord(editedTicketData?.customerLocation)} />
+              </Grid>
             </Grid>
-            <Grid item xs={12} sm={6}>
-              <DetailItem label="Contact" value={`+91 ${editedTicketData?.customerContact || ""}`} />
-              <DetailItem label="Designation" value={capitalizeEachWord(editedTicketData?.customerDesignation)} />
-              <DetailItem label="Amount" value={formatAmount(editedTicketData?.applicationAmount)} />
-              <DetailItem label="Application Date" value={formatDate(editedTicketData?.applicationDate)} />
-              <DetailItem label="Loan Category" value={capitalizeEachWord(editedTicketData?.loanCategory) || "No category available"} />
-            </Grid>
-            <Grid item xs={12} sm={12}>
-              <Divider sx={{ my: 1, borderColor: "rgba(0,0,0,0.05)" }} />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <DetailItem
-                label="Expected Decision"
-                value={
-                  editedTicketData?.due_date
-                    ? new Date(editedTicketData.due_date).toLocaleDateString('en-IN', {
-                      day: '2-digit',
-                      month: 'short',
-                      year: 'numeric',
-                    })
-                    : "No Expected Date"
-                }
-                isOverdue={isOverdue}
-              />
-            </Grid>
-            {(editedTicketData?.source || editedTicketData?.applicationSource) && (
+          </Box>
+
+          {/* Loan Details Section */}
+          <Box
+            sx={{
+              p: { xs: 2, sm: 2.5 },
+              borderRadius: "12px",
+              bgcolor: "#f8fafc",
+              border: "1px solid #e2e8f0",
+            }}
+          >
+            <SectionHeader icon={AccountBalanceOutlined} title="Loan Details" />
+            <Grid container spacing={2.5}>
               <Grid item xs={12} sm={6}>
                 <DetailItem
-                  label="Source"
-                  value={
-                    <Box sx={{ display: "inline-flex", alignItems: "center", gap: 1, flexWrap: "wrap", mt: 0.3 }}>
-                      {getSourcePill(editedTicketData?.source || editedTicketData?.applicationSource)}
-                      {fetchedAppliedByName && (
-                        <Typography
-                          component="span"
-                          sx={{
-                            fontSize: "0.95rem",
-                            color: getSourceColor(editedTicketData?.source || editedTicketData?.applicationSource),
-                            fontWeight: 600,
-                            lineHeight: 1,
-                          }}
-                        >
-                          {capitalizeEachWord(fetchedAppliedByName)}
-                        </Typography>
-                      )}
-                    </Box>
-                  }
+                  label="Loan Type"
+                  value={capitalizeEachWord(editedTicketData?.loanType) || "Not specified"}
                 />
               </Grid>
-            )}
-          </Grid>
+              <Grid item xs={12} sm={6}>
+                <DetailItem
+                  label="Loan Category"
+                  value={capitalizeEachWord(editedTicketData?.loanCategory) || "No category available"}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <DetailItem label="Amount" value={formatAmount(editedTicketData?.applicationAmount)} />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <DetailItem label="Tenure" value={formatTenure(editedTicketData?.applicationTenure)} />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <DetailItem
+                  label="Loan Provider"
+                  value={capitalizeEachWord(editedTicketData?.provider) || "No provider available"}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <DetailItem label="Application Date" value={formatDate(editedTicketData?.applicationDate)} />
+              </Grid>
+            </Grid>
+          </Box>
+
+          {/* Application Info Section */}
+          <Box
+            sx={{
+              p: { xs: 2, sm: 2.5 },
+              borderRadius: "12px",
+              bgcolor: "#f8fafc",
+              border: "1px solid #e2e8f0",
+            }}
+          >
+            <SectionHeader icon={InfoOutlined} title="Application Info" />
+            <Grid container spacing={2.5}>
+              <Grid item xs={12} sm={6}>
+                <DetailItem
+                  label="Expected Decision"
+                  value={
+                    editedTicketData?.due_date
+                      ? new Date(editedTicketData.due_date).toLocaleDateString('en-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                        timeZone: 'Asia/Kolkata',
+                      })
+                      : "No Expected Date"
+                  }
+                  isOverdue={isOverdue}
+                />
+              </Grid>
+              {(editedTicketData?.source || editedTicketData?.applicationSource) && (
+                <Grid item xs={12} sm={6}>
+                  <DetailItem
+                    label="Source"
+                    value={
+                      <Box sx={{ display: "inline-flex", alignItems: "center", gap: 1, flexWrap: "wrap", mt: 0.3 }}>
+                        {getSourcePill(editedTicketData?.source || editedTicketData?.applicationSource)}
+                        {fetchedAppliedByName && (
+                          <Typography
+                            component="span"
+                            sx={{
+                              fontSize: "0.92rem",
+                              color: getSourceColor(editedTicketData?.source || editedTicketData?.applicationSource),
+                              fontWeight: 600,
+                              lineHeight: 1,
+                            }}
+                          >
+                            {capitalizeEachWord(fetchedAppliedByName)}
+                          </Typography>
+                        )}
+                      </Box>
+                    }
+                  />
+                </Grid>
+              )}
+            </Grid>
+          </Box>
+
           {editedTicketData?.co_applicant_name && (
-            <>
-              <Divider sx={{ my: 3, borderColor: "rgba(0,0,0,0.05)" }} />
-              <Typography variant="h6" sx={{ mb: 2, fontWeight: 700, color: "text.primary" }}>
+            <Box
+              sx={{
+                p: { xs: 2, sm: 2.5 },
+                borderRadius: "12px",
+                bgcolor: "#f8fafc",
+                border: "1px solid #e2e8f0",
+              }}
+            >
+              <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 700, fontSize: "0.82rem", color: "#091e42", letterSpacing: "0.03em", textTransform: "uppercase" }}>
                 🎓 Student / Co-Applicant Details
               </Typography>
-              <Grid container spacing={3}>
+              <Grid container spacing={2.5}>
                 <Grid item xs={12} sm={6}>
                   <DetailItem label="Name" value={capitalizeEachWord(editedTicketData?.co_applicant_name)} />
+                </Grid>
+                <Grid item xs={12} sm={6}>
                   <DetailItem label="Contact" value={`+91 ${editedTicketData?.co_applicant_contact || ""}`} />
                 </Grid>
                 <Grid item xs={12} sm={6}>
                   <DetailItem label="Email" value={editedTicketData?.co_applicant_email} />
+                </Grid>
+                <Grid item xs={12} sm={6}>
                   <DetailItem label="Mother's Name" value={capitalizeEachWord(editedTicketData?.co_applicant_mother_name)} />
                 </Grid>
               </Grid>
-            </>
+            </Box>
           )}
         </Box>
       </Box>
